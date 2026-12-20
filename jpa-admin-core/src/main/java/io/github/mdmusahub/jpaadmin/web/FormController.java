@@ -19,6 +19,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import org.springframework.http.HttpStatus;
@@ -36,9 +37,9 @@ import org.springframework.web.servlet.ModelAndView;
  * <pre>
  * GET  {base}/{entity}/new                  an empty create form (the entity's own defaults)
  * GET  {base}/{entity}/new?copyFrom={id}    the create form of a duplicate, filled from the record's copyable values
- * POST {base}/{entity}                      create
+ * POST {base}/{entity}                      create or search an editable relation
  * GET  {base}/{entity}/{id}/edit            the edit form
- * POST {base}/{entity}/{id}                 update
+ * POST {base}/{entity}/{id}                 update or search an editable relation
  * </pre>
  *
  * <p>The controller is thin (ARCH-2): it looks the entity up, asks a service, builds a record with a factory, or redirects. It
@@ -129,12 +130,15 @@ public class FormController {
         AdminEntity found = entity(entity);
         ListLinks links = new ListLinks(basePath.value(), found.urlName());
         try {
+            if (request.getParameterValues("jpa-admin-search") != null) {
+                return search(request, found, null, null);
+            }
             RecordWriteService.Saved saved = writes.create(found, request::getParameter);
             ConsoleFlash.add(request, SaveMessages.created(found.label(), saved.label()));
             return ConsoleRedirect.to(basePath, links.afterSave(ListQuery.defaults()));
         } catch (InvalidRecordException invalid) {
             response.setStatus(UNPROCESSABLE);
-            FormPage again = forms.blank(found).reshown(request::getParameter, invalid.fieldErrors());
+            FormPage again = forms.redisplay(found, null, null, request::getParameter, invalid.fieldErrors(), null, null);
             return show(request, null, found, again, formErrors(invalid), List.of());
         } catch (RecordNotFoundException missing) {
             throw notFound();
@@ -171,15 +175,15 @@ public class FormController {
         ListLinks links = new ListLinks(basePath.value(), found.urlName());
         String version = request.getParameter(ListLinks.VERSION_PARAMETER);
         try {
+            if (request.getParameterValues("jpa-admin-search") != null) {
+                return search(request, found, id, version);
+            }
             RecordWriteService.Saved saved = writes.update(found, id, version, request::getParameter);
             ConsoleFlash.add(request, SaveMessages.updated(found.label(), saved.label()));
             return ConsoleRedirect.to(basePath, links.afterEdit(saved.id()));
         } catch (InvalidRecordException invalid) {
             response.setStatus(UNPROCESSABLE);
-            FormPage current = forms.record(found, id).orElseThrow(FormController::notFound);
-            // The version of the request, not the stored one: a form that was stale must stay stale until it is opened again.
-            FormPage again = new FormPage(current.recordId(), version, current.label(), current.fields())
-                    .reshown(request::getParameter, invalid.fieldErrors());
+            FormPage again = forms.redisplay(found, id, version, request::getParameter, invalid.fieldErrors(), null, null);
             return show(request, id, found, again, formErrors(invalid), List.of());
         } catch (RecordNotFoundException missing) {
             throw notFound();
@@ -192,6 +196,21 @@ public class FormController {
      * The sentences above a form that was refused: one line that counts the fields that need attention (the template lists
      * them, each as a link to its input), then the sentences about the whole form.
      */
+    private ModelAndView search(HttpServletRequest request, AdminEntity entity, String id, String version) {
+        String key = single(request, "jpa-admin-search");
+        String query = single(request, "jpa-admin-query-" + key);
+        FormPage draft = forms.redisplay(entity, id, version, request::getParameter, Map.of(), key, query);
+        return show(request, id, entity, draft, List.of(), List.of());
+    }
+
+    private static String single(HttpServletRequest request, String name) {
+        String[] values = request.getParameterValues(name);
+        if (values == null || values.length != 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        }
+        return values[0];
+    }
+
     private static List<String> formErrors(InvalidRecordException invalid) {
         if (invalid.fieldErrors().isEmpty()) {
             return invalid.formErrors();

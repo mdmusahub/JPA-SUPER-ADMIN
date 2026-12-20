@@ -139,11 +139,21 @@ private static Editable upload(AdminEntity entity, AdminField field, UploadFiles
     return new Editable(field, InputType.UPLOAD, columnLength(entity, field), false, null);
 }
 
-private static Editable relation(AdminEntityRegistry registry, EntityManager entityManager, AdminField field) {
+    private static Editable relation(AdminEntityRegistry registry, EntityManager entityManager, AdminField field) {
         if (field.sensitive() || field.targetEntity() == null) {
             return null;
         }
+        AdminEntity target = registry.find(field.targetEntity()).orElse(null);
+        if (target == null || target.type() != field.javaType() || !target.addressable()
+                || target.visibleField(target.idAttribute()).filter(id -> !RelationPicker.protectedName(id.name())).isEmpty()) {
+            return null;
+        }
         Relation relation = Relation.of(entityManager, registry, field);
+        if (relation != null && relation.labelAttribute() != null
+                && (RelationPicker.protectedName(relation.labelAttribute())
+                || target.visibleField(relation.labelAttribute()).filter(AdminField::isUpload).isPresent())) {
+            relation = new Relation(relation.idAttribute(), null, relation.targetType());
+        }
         return relation == null ? null : new Editable(field, InputType.SELECT, 0, false, relation);
     }
 

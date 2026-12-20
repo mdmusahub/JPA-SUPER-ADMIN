@@ -36,6 +36,11 @@ public record FormPage(String recordId, String version, String label, List<FormV
     public FormPage reshown(Function<String, String> posted, Map<String, String> errors) {
         List<FormView.Field> shown = new ArrayList<>(fields.size());
         for (FormView.Field field : fields) {
+            if (field.inputType() == FormView.Field.InputType.RELATION_PICKER) {
+                // Only FormQueryService can resolve a posted selection.
+                shown.add(field);
+                continue;
+            }
             String value = field.value();
             if (field.inputType() == FormView.Field.InputType.UPLOAD) {
                 // An address that was refused is not put back (it would only be refused again): the field shows what the

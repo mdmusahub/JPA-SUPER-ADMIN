@@ -43,9 +43,7 @@ import org.springframework.transaction.annotation.Transactional;
  *   <li>A sensitive field is never shown back. On update a blank value keeps the stored one; a typed value replaces it, and
  *       the console stores exactly what it is given (a setter in the host's entity may hash it). On create a blank value
  *       is "required" when the field is.</li>
- *   <li>A to-one relation takes the id of one of the target's choices (at most 200, D-63) and nothing else. A target with
- *       more records has no choices: a save that would change that field is refused for that field only, with a message;
- *       the stored value is kept otherwise.</li>
+ *   <li>A to-one relation takes a listed ID or, for a large target, an ID verified against the target on save.</li>
  *   <li>A version that does not match the stored one (or is missing, for an entity with {@code @Version}) means the form
  *       is stale: nothing is saved and the visitor is told to reopen the record. The database's own optimistic lock
  *       ({@link OptimisticLockException}) gives the same answer for a change that raced this one.</li>
@@ -286,7 +284,7 @@ public class RecordWriteService {
     private void relation(AdminEntity entity, EditableFields.Editable editable, String text, Object record, Work work,
                           boolean creating) {
         AdminField field = editable.field();
-        String chosen = text.strip();
+        String chosen = text.isBlank() ? "" : text;
         PersistenceUnitUtil util = entityManager.getEntityManagerFactory().getPersistenceUnitUtil();
         if (!creating) {
             Object current = Members.get(record, field.name());
@@ -295,21 +293,30 @@ public class RecordWriteService {
                 return; // unchanged
             }
         }
-        if (chosen.isEmpty()) {
-            if (field.required()) {
-                work.fieldErrors.put(field.name(), FieldMessages.required());
-            } else {
-                Members.set(record, field.name(), null);
-            }
+        if (chosen.isEmpty() && field.required()) {
+            work.fieldErrors.put(field.name(), FieldMessages.required());
             return;
         }
-        RelationChoices choices = work.choices.computeIfAbsent(field.name(),
-                key -> RelationChoices.read(entityManager, editable.relation()));
-        if (choices.overTheBound()) {
-            work.fieldErrors.put(field.name(), FieldMessages.tooManyChoices(field.label(), RelationChoices.BOUND));
+        if (chosen.isEmpty() && creating) {
+            Members.set(record, field.name(), null);
             return;
         }
+        RelationChoices choices = RelationChoices.read(entityManager, editable.relation());
         Object target = choices.ids().get(chosen);
+        if (choices.overTheBound()) {
+            AdminEntity related = registry.find(field.targetEntity()).orElseThrow(RecordNotFoundException::new);
+            RelationPicker picker = new RelationPicker(entityManager, related, editable.relation());
+            if (!picker.available()) {
+                work.fieldErrors.put(field.name(), FieldMessages.tooManyChoices(field.label(), RelationChoices.BOUND));
+                return;
+            }
+            RelationPicker.Choice verified = picker.resolve(chosen);
+            target = verified == null ? null : verified.id();
+        }
+        if (chosen.isEmpty()) {
+            Members.set(record, field.name(), null);
+            return;
+        }
         if (target == null) {
             work.fieldErrors.put(field.name(), FieldMessages.chooseExisting());
             return;
@@ -434,10 +441,9 @@ public class RecordWriteService {
         return plans.computeIfAbsent(entity.urlName(), key -> EditableFields.of(entity, registry, entityManager, uploads));
     }
 
-    /** What one save collects: the errors, and the choices already read for a relation. */
+    /** Field errors collected during one save. */
     private static final class Work {
         private final Map<String, String> fieldErrors = new LinkedHashMap<>();
-        private final Map<String, RelationChoices> choices = new java.util.HashMap<>();
 
         void failIfAny() {
             if (!fieldErrors.isEmpty()) {
