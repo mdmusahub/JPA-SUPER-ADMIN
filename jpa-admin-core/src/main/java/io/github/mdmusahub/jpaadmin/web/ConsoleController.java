@@ -88,7 +88,16 @@ public class ConsoleController {
         boolean failed = request.getParameterMap().containsKey("error");
         boolean signedOut = request.getParameterMap().containsKey("logout");
         // A failed attempt wins over a stale "signed out" marker: the visitor needs to see the error.
-        LoginView view = new LoginView(settings.title(), failed ? ErrorViews.SIGN_IN_FAILED : null, !failed && signedOut);
+        var session = request.getSession(false);
+        String error = failed ? ErrorViews.SIGN_IN_FAILED : null;
+        if (session != null) {
+            Object notice = session.getAttribute(ErrorViews.SIGN_IN_NOTICE);
+            session.removeAttribute(ErrorViews.SIGN_IN_NOTICE);
+            if (failed && notice instanceof ErrorViews.SignInNotice signInNotice) {
+                error = signInNotice.text;
+            }
+        }
+        LoginView view = new LoginView(settings.title(), error, !failed && signedOut);
         return views.page(request, LoginView.TEMPLATE, chromeFactory.loginChrome(request), view);
     }
 
