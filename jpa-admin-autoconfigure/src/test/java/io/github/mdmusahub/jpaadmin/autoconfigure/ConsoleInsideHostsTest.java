@@ -6,17 +6,25 @@ import static io.github.mdmusahub.jpaadmin.autoconfigure.ConsoleTestHosts.HOST_P
 import static io.github.mdmusahub.jpaadmin.autoconfigure.ConsoleTestHosts.HOST_USER;
 import static io.github.mdmusahub.jpaadmin.autoconfigure.ConsoleTestHosts.mvc;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 
 import java.util.Collections;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.runner.WebApplicationContextRunner;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Import;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.mock.web.MockHttpSession;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.security.web.authentication.WebAuthenticationDetails;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
@@ -97,6 +105,77 @@ class ConsoleInsideHostsTest {
                     "_csrf", token);
             assertThat(hostLogin.getHeader("Location")).endsWith("/login?error");
             assertThat(host.get("/hello").getStatus()).as("still signed out of the host").isIn(302, 401);
+        });
+    }
+
+    @Test
+    void hostLoginInTheSameBrowserSurvivesAConsoleLockAndCannotResetItsAddressLimit() {
+        bootHost().withPropertyValues("jpa.admin.path=/operations").run(context -> {
+            var mvc = mvc(context);
+            MockBrowser browser = new MockBrowser(mvc);
+            for (int i = 0; i < 19; i++) {
+                assertThat(browser.signInToConsole("/operations", "unknown" + i, CONSOLE_PASSWORD)
+                        .getRedirectedUrl()).endsWith("/operations/login?error");
+            }
+            String token = MockBrowser.csrf(browser.get("/login").getContentAsString());
+            browser.post("/login", "username", HOST_USER, "password", HOST_PASSWORD, "_csrf", token);
+            assertThat(browser.get("/hello").getStatus()).isEqualTo(200);
+            browser.signInToConsole("/operations", HOST_USER, HOST_PASSWORD);
+            assertThat(browser.signInToConsole("/operations", CONSOLE_USER, CONSOLE_PASSWORD)
+                    .getRedirectedUrl()).endsWith("/operations/login?error");
+            assertThat(browser.get("/hello").getStatus()).isEqualTo(200);
+            assertThat(browser.get("/operations").getStatus()).isEqualTo(302);
+            assertThat(new MockBrowser(mvc).signInToConsole("/operations", CONSOLE_USER, CONSOLE_PASSWORD)
+                    .getRedirectedUrl()).endsWith("/operations/login?error");
+
+            // Only a different servlet-resolved address (as supplied by a trusted proxy setup) gets a new allowance.
+            MockBrowser client = new MockBrowser(mvc);
+            String csrf = MockBrowser.csrf(client.get("/operations/login").getContentAsString());
+            var spoofed = client.perform(post("/operations/login").header("X-Forwarded-For", "192.0.2.19")
+                    .param("username", CONSOLE_USER).param("password", CONSOLE_PASSWORD).param("_csrf", csrf));
+            assertThat(spoofed.getRedirectedUrl()).endsWith("/operations/login?error");
+            var resolved = client.perform(post("/operations/login").with(request -> {
+                request.setRemoteAddr("192.0.2.19");
+                return request;
+            }).param("username", CONSOLE_USER).param("password", CONSOLE_PASSWORD).param("_csrf", csrf));
+            assertThat(resolved.getRedirectedUrl()).endsWith("/operations");
+            assertThat(client.get("/operations").getStatus()).isEqualTo(200);
+        });
+    }
+
+    @Test
+    void aCapacityRefusalUsesTheSameFormFailureHandlerAndPageAtACustomPath() {
+        bootHost().withPropertyValues("jpa.admin.path=/operations").run(context -> {
+            var browser = new MockBrowser(mvc(context));
+            var wrong = browser.signInToConsole("/operations", CONSOLE_USER, HOST_PASSWORD);
+
+            // Fill an isolated limiter without doing 5,000 BCrypt checks. Keep the real form filter and handlers.
+            var calls = new AtomicInteger();
+            var full = new ConsoleLoginLimiter(input -> {
+                calls.incrementAndGet();
+                throw new BadCredentialsException("Rejected");
+            }, () -> 0L);
+            for (int i = 0; i < 5_000; i++) {
+                var input = UsernamePasswordAuthenticationToken.unauthenticated("unknown" + i, null);
+                input.setDetails(new WebAuthenticationDetails("2001:db8::" + Integer.toHexString(i), null));
+                assertThatThrownBy(() -> full.authenticate(input))
+                        .isInstanceOf(BadCredentialsException.class);
+            }
+            var chain = context.getBean("jpaAdminSecurityFilterChain", SecurityFilterChain.class);
+            chain.getFilters().stream().filter(UsernamePasswordAuthenticationFilter.class::isInstance)
+                    .map(UsernamePasswordAuthenticationFilter.class::cast).findFirst().orElseThrow()
+                    .setAuthenticationManager(full);
+
+            var refused = browser.signInToConsole("/operations", CONSOLE_USER, CONSOLE_PASSWORD);
+            assertThat(calls.get()).isEqualTo(5_000);
+            assertThat(refused.getStatus()).isEqualTo(302);
+            assertThat(refused.getRedirectedUrl()).isEqualTo(wrong.getRedirectedUrl()).endsWith("/operations/login?error");
+            assertThat(refused.getHeaderNames()).isEqualTo(wrong.getHeaderNames()).doesNotContain("Retry-After");
+            var page = browser.get("/operations/login?error");
+            assertThat(page.getStatus()).isEqualTo(200);
+            assertThat(page.getContentAsString()).containsOnlyOnce(
+                    "Sign-in failed. Check your details.");
+            assertThat(browser.session().getAttribute("SPRING_SECURITY_LAST_EXCEPTION")).isNull();
         });
     }
 

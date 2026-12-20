@@ -1,6 +1,7 @@
 package io.github.mdmusahub.jpaadmin.autoconfigure;
 
 import io.github.mdmusahub.jpaadmin.web.BasePath;
+import io.github.mdmusahub.jpaadmin.web.ErrorViews;
 import io.github.mdmusahub.jpaadmin.web.CsrfTokens;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -39,7 +40,7 @@ import org.springframework.security.web.session.DisableEncodeUrlFilter;
  *
  * <p><b>One admin, kept local.</b> The only user is the one from {@code jpa.admin.username} and
  * {@code jpa.admin.password}. The password is hashed with BCrypt once, at startup. The {@link AuthenticationManager}
- * is a private {@link ProviderManager} with one provider and no parent, handed to this chain alone. No
+ * is a private {@link ConsoleLoginLimiter} around a {@link ProviderManager} with one provider and no parent. No
  * {@code UserDetailsService}, {@code AuthenticationManager}, {@code AuthenticationProvider} or {@code PasswordEncoder}
  * is a bean, because a host's chains and Spring Boot's own auto-configuration pick up beans of those types. So the
  * host's users cannot sign in to the console, the console's admin cannot sign in to the host, and Boot's generated
@@ -111,8 +112,12 @@ class JpaAdminSecurityConfiguration {
         // The same redirect for every kind of failure, so the answer never tells a wrong username from a wrong
         // password. It does not store the failure in the session (the stored exception would carry the attempt), and
         // it puts nothing the visitor typed in the URL.
-        AuthenticationFailureHandler signInFailed = (request, response, exception) ->
-                redirects.sendRedirect(request, response, base + "/login?error");
+        AuthenticationFailureHandler signInFailed = (request, response, exception) -> {
+            // Carry only a fixed notice across the redirect, never the exception or submitted name.
+            request.getSession().setAttribute(ErrorViews.SIGN_IN_NOTICE,
+                    exception instanceof ConsoleLoginLimiter.SignInFailure failure ? failure.notice : null);
+            redirects.sendRedirect(request, response, base + "/login?error");
+        };
 
         http.securityMatcher(paths.matcher(base + "/**"))
                 // First, so every request that enters the chain is noted, even one the chain then refuses.
@@ -186,6 +191,6 @@ class JpaAdminSecurityConfiguration {
         UserDetailsService users = name -> User.withUserDetails(admin.getUsername().equals(name) ? admin : nobody).build();
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider(users);
         provider.setPasswordEncoder(encoder);
-        return new ProviderManager(provider);
+        return new ConsoleLoginLimiter(new ProviderManager(provider), System::nanoTime);
     }
 }

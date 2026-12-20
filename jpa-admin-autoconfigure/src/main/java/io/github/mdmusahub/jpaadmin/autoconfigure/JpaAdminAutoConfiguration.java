@@ -16,6 +16,8 @@ import io.github.mdmusahub.jpaadmin.service.UploadFiles;
 import io.github.mdmusahub.jpaadmin.storage.LocalStorageProvider;
 import io.github.mdmusahub.jpaadmin.storage.StorageProvider;
 import io.github.mdmusahub.jpaadmin.storage.StorageUploadFiles;
+import io.github.mdmusahub.jpaadmin.storage.UploadCleanupQueries;
+import io.github.mdmusahub.jpaadmin.storage.UploadCleanupService;
 import io.github.mdmusahub.jpaadmin.storage.UploadService;
 import io.github.mdmusahub.jpaadmin.storage.UploadTargets;
 import io.github.mdmusahub.jpaadmin.storage.UploadTicketService;
@@ -37,6 +39,7 @@ import io.github.mdmusahub.jpaadmin.web.PublicFileHandler;
 import io.github.mdmusahub.jpaadmin.web.RecordController;
 import io.github.mdmusahub.jpaadmin.web.StatsController;
 import io.github.mdmusahub.jpaadmin.web.ThemeController;
+import io.github.mdmusahub.jpaadmin.web.UploadCleanupController;
 import io.github.mdmusahub.jpaadmin.web.UploadController;
 import jakarta.persistence.EntityManagerFactory;
 import jakarta.servlet.MultipartConfigElement;
@@ -536,6 +539,28 @@ UploadFiles jpaAdminUploadFiles(UploadTargets targets, UploadTicketService ticke
         return new FormController(chromeFactory, views, navigation, forms.getIfAvailable(FormQueryService::unavailable),
                 details.getIfAvailable(DetailQueryService::unavailable),
                 writes.getIfAvailable(RecordWriteService::unavailable), basePath, uploads.getIfAvailable(UploadFiles::none));
+    }
+
+    @Bean
+    UploadCleanupQueries jpaAdminUploadCleanupQueries(ObjectProvider<EntityManagerFactory> factories,
+                                                      ObjectProvider<AdminEntityRegistry> registries,
+                                                      UploadTargets targets) {
+        EntityManagerFactory factory = targets.isEmpty() ? null : consoleEntityManagerFactory(factories);
+        return new UploadCleanupQueries(factory == null ? null : SharedEntityManagerCreator.createSharedEntityManager(factory),
+                registries.getIfAvailable(AdminEntityRegistry::empty));
+    }
+
+    @Bean(destroyMethod = "close")
+    UploadCleanupService jpaAdminUploadCleanupService(StorageProvider provider, UploadTargets targets,
+                                                      UploadCleanupQueries queries, ObjectProvider<Clock> clocks, BasePath base) {
+        return new UploadCleanupService(provider, targets, queries, clocks.getIfAvailable(Clock::systemUTC), base.value());
+    }
+
+    @Bean
+    @ConditionalOnMissingBean
+    UploadCleanupController jpaAdminUploadCleanupController(UploadCleanupService cleanup, ConsoleChromeFactory chrome,
+                                                            ConsoleViews views, BasePath base) {
+        return new UploadCleanupController(cleanup, chrome, views, base);
     }
 
     /** {@code POST {path}/uploads}: takes one file for one upload field. */
