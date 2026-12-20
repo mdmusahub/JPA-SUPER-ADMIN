@@ -67,6 +67,7 @@ final class FormFixtures {
         FORMS.put("duplicate", base -> of(page(null, null, null, standard(values(), false)), List.of(),
                 List.of(SaveMessages.copied(LABEL, "12"))));
         FORMS.put("relation-notice", base -> of(page(null, null, null, notices()), List.of(), List.of()));
+        FORMS.put("relation-picker", base -> of(page(null, null, null, pickers()), List.of(), List.of()));
         FORMS.put("escaped", base -> of(escaped(), List.of(), List.of()));
         FORMS.put("upload-states", base -> of(page(null, null, null, uploadStates()), List.of(), List.of()));
         FORMS.put("upload-edit", base -> of(page("12", "3", "Guide on onboarding 12", List.of(
@@ -212,6 +213,18 @@ final class FormFixtures {
                 field("statusRequired", "Status, required", InputType.SELECT, null, true, null, statuses(true), null),
                 field("author", "Author (a relation with 50 choices)", InputType.SELECT, "7", false, null, authors, null),
                 field("reviewer", "Reviewer, none chosen", InputType.SELECT, null, false, null, authors, null));
+    }
+
+    private static List<FormView.Field> pickers() {
+        Option current = new Option("312", "Current choice");
+        return List.of(
+                new FormView.Field("author", "Author", InputType.RELATION_PICKER, "312", true,
+                        "Search by label.", List.of(current, new Option("498", "<Example> & Co")), null,
+                        null, current, "Choose a match below."),
+                new FormView.Field("reviewer", "Reviewer", InputType.RELATION_PICKER, null, false,
+                        "Search by label.", List.of(), null, null, null, "No matches. Try another label."),
+                new FormView.Field("editor", "Editor", InputType.RELATION_PICKER, null, true,
+                        "Search by label.", List.of(), "Choose a record.", null, null, null));
     }
 
     private static List<FormView.Field> notices() {

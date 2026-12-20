@@ -486,7 +486,7 @@ class RecordWriteServiceTest extends AbstractFormServiceTest {
     // ---- a relation with too many choices ---------------------------------------------------------------------------
 
     @Test
-    void aRelationWithMoreThan200ChoicesRefusesAChangeForThatFieldOnlyAndKeepsTheStoredValueOtherwise() {
+    void aLargeRelationRejectsUnknownIdsAndAcceptsAnExistingId() {
         ListTestPersistence.inTransaction(em -> {
             for (int i = 0; i < 200; i++) {
                 Depot depot = new Depot();
@@ -494,11 +494,11 @@ class RecordWriteServiceTest extends AbstractFormServiceTest {
                 em.persist(depot);
             }
         });
-        // 202 depots now: the relation has no choices.
+        // 202 depots now. A forged ID must still roll back the entire update.
         assertThatThrownBy(() -> writes().update(entity("folio"), String.valueOf(folio), "0",
-                posted(Map.of("title", "Retitled", "home", String.valueOf(depotTwo)))))
+                posted(Map.of("title", "Retitled", "home", "-1"))))
                 .isInstanceOfSatisfying(InvalidRecordException.class, refusal -> assertThat(refusal.fieldErrors())
-                        .containsOnlyKeys("home").containsEntry("home", FieldMessages.tooManyChoices("Home", 200)));
+                        .containsOnlyKeys("home").containsEntry("home", FieldMessages.chooseExisting()));
         assertThat(stored(folio).getTitle()).isEqualTo("Existing folio");
 
         // The unchanged value, or no value at all, keeps it and the rest saves:
@@ -509,12 +509,15 @@ class RecordWriteServiceTest extends AbstractFormServiceTest {
         assertThat(updated.getTitle()).isEqualTo("Retitled again");
         assertThat(updated.getHome().getId()).isEqualTo(depotOne);
 
-        // A create cannot choose it either:
         Map<String, String> values = validFolio();
         values.put("code", "N-9");
+        values.put("home", "invalid");
         assertThatThrownBy(() -> writes().create(entity("folio"), posted(values)))
                 .isInstanceOfSatisfying(InvalidRecordException.class, refusal -> assertThat(refusal.fieldErrors())
                         .containsOnlyKeys("home"));
+        values.put("home", depotTwo.toString());
+        writes().create(entity("folio"), posted(values));
+        assertThat(folioCount()).isEqualTo(2);
     }
 
     // ---- nothing leaks into the log ---------------------------------------------------------------------------------

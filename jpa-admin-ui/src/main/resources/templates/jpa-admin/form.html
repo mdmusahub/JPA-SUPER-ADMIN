@@ -34,6 +34,9 @@
   </header>
 
   <div class="card form-card">
+  <p class="field-help" th:if="${!view.fields.?[inputType.name() == 'RELATION_PICKER'].isEmpty() and !view.fields.?[inputType.name() == 'MASKED'].isEmpty()}">
+    Search reloads this form. Enter masked values after choosing your records.
+  </p>
   <form id="record-form" method="post" data-form-guard th:action="@{${view.actionHref}}">
     <input type="hidden" th:name="${chrome.csrf.parameterName}" th:value="${chrome.csrf.token}">
 

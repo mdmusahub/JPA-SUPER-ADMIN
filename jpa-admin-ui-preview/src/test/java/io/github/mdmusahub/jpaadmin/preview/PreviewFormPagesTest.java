@@ -280,12 +280,23 @@ class PreviewFormPagesTest {
     }
 
     @Test
+    void pickerUsesEscapedNativeControlsWithSeparateCurrentValueAndStatus() throws Exception {
+        String html = render("relation-picker");
+        assertThat(html).contains("/assets/js/relation-picker.js", "formnovalidate", "name=\"jpa-admin-search\"",
+                "name=\"jpa-admin-query-author\"", "for=\"q-author\"", "for=\"f-author\"",
+                "&lt;Example&gt; &amp; Co", "No matches.", "id=\"e-editor\"").doesNotContain("<Example>");
+        assertThat(count(html, "Current choice")).isEqualTo(1);
+        assertThat(tagWithId(html, "f-author")).contains("required", "name=\"author\"");
+        assertThat(tagWithId(html, "f-reviewer")).doesNotContain("required");
+    }
+
+    @Test
     void aSelectWithNoChoicesIsANoticeNotAControl() throws Exception {
         String form = flat(form("relation-notice"));
 
         assertThat(form).doesNotContain("id=\"f-author\"").doesNotContain("id=\"f-publisher\"");
         assertThat(form).contains("class=\"field-notice\" role=\"note\" id=\"h-author\"")
-                .contains("This field has more than 200 records to choose from, so it cannot be set here yet.")
+                .contains("This field has more than 200 records and no searchable label.")
                 .contains("There are no records to choose from yet. Create one first, then come back.");
         assertThat(count(form, "<select")).isZero();
         assertThat(count(form, "class=\"field-notice\"")).isEqualTo(2);

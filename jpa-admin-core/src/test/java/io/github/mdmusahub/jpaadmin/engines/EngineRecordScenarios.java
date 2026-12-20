@@ -11,6 +11,7 @@ import io.github.mdmusahub.jpaadmin.service.DetailRecord;
 import io.github.mdmusahub.jpaadmin.service.ExportService;
 import io.github.mdmusahub.jpaadmin.service.ExportSettings;
 import io.github.mdmusahub.jpaadmin.service.FieldMessages;
+import io.github.mdmusahub.jpaadmin.service.FormQueryService;
 import io.github.mdmusahub.jpaadmin.service.InvalidRecordException;
 import io.github.mdmusahub.jpaadmin.service.ListQuery;
 import io.github.mdmusahub.jpaadmin.service.RecordInUseException;
@@ -244,6 +245,38 @@ public abstract class EngineRecordScenarios extends EngineListScenarios {
             return failure;
         }
         throw new AssertionError("the call was expected to be refused");
+    }
+
+    @Test
+    void aLargeRelationUsesLiteralLabelSearchAndChecksTheIdAgainAtSave() {
+        rowsWillChange();
+        EnginePersistence.inTransaction(factory, em -> {
+            for (int i = 0; i < 201; i++) {
+                Depot depot = new Depot();
+                depot.setName(i == 200 ? "Zulu %_! match" : "Bulk " + i);
+                em.persist(depot);
+            }
+        });
+        var forms = FormQueryService.over(entityManager, registry);
+        var draft = forms.redisplay(entity("folio"), null, null, posted(validFolio()), Map.of(), "home", "%_! MATCH");
+        var home = draft.fields().stream().filter(f -> f.key().equals("home")).findFirst().orElseThrow();
+        assertThat(home.options()).hasSize(1);
+        assertThat(home.options().get(0).label()).isEqualTo("Zulu %_! match");
+        String picked = home.options().get(0).value();
+        Map<String, String> values = validFolio();
+        values.put("home", picked);
+        var saved = writes().create(entity("folio"), posted(values));
+        assertThat(stored(Long.valueOf(saved.id())).home()).isEqualTo(Long.valueOf(picked));
+
+        var other = forms.redisplay(entity("folio"), null, null, posted(values), Map.of(), "home", "bulk");
+        var choices = other.fields().stream().filter(f -> f.key().equals("home")).findFirst().orElseThrow();
+        assertThat(choices.options()).hasSize(20);
+        assertThat(choices.selected().value()).isEqualTo(picked);
+        String deleted = choices.options().get(0).value();
+        EnginePersistence.inTransaction(factory, em -> em.remove(em.find(Depot.class, Long.valueOf(deleted))));
+        values.put("home", deleted);
+        values.put("code", "N-2");
+        assertThat(refused(values).fieldErrors()).containsOnlyKeys("home");
     }
 
     @Test

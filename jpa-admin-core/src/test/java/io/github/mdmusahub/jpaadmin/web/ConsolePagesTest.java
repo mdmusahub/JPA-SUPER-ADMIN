@@ -140,7 +140,8 @@ class ConsolePagesTest {
 
     @Test
     void theSignInErrorNeverSaysWhichFieldWasWrong() {
-        assertThat(ErrorViews.SIGN_IN_FAILED).containsIgnoringCase("username or password")
+        assertThat(ErrorViews.SIGN_IN_FAILED).isEqualTo("Sign-in failed. Check your details.")
+                .doesNotContainIgnoringCase("locked").doesNotContainIgnoringCase("blocked")
                 .doesNotContainIgnoringCase("unknown").doesNotContainIgnoringCase("no such").doesNotContainIgnoringCase("not found");
     }
 

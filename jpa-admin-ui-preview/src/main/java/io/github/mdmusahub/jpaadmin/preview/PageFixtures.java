@@ -9,6 +9,8 @@ import io.github.mdmusahub.jpaadmin.web.view.ListView;
 import io.github.mdmusahub.jpaadmin.web.view.LoginView;
 import io.github.mdmusahub.jpaadmin.web.view.PageChrome.NavGroup;
 import io.github.mdmusahub.jpaadmin.web.view.PageChrome.NavItem;
+import io.github.mdmusahub.jpaadmin.web.view.UploadCleanupView;
+import io.github.mdmusahub.jpaadmin.web.view.UploadCleanupView.Stage;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -144,6 +146,26 @@ final class PageFixtures {
         return List.copyOf(groups);
     }
 
+    static Optional<UploadCleanupView> cleanup(String state, String base) {
+        Stage stage = switch (state) {
+            case "normal" -> Stage.READY;
+            case "scanning" -> Stage.SCANNING;
+            case "preview", "empty" -> Stage.PREVIEW;
+            case "completed" -> Stage.COMPLETED;
+            case "failed" -> Stage.FAILED;
+            default -> null;
+        };
+        if (stage == null) {
+            return Optional.empty();
+        }
+        boolean preview = state.equals("preview");
+        return Optional.of(new UploadCleanupView(stage, preview ? List.of(new UploadCleanupView.FileEntry(
+                "default", "a".repeat(32) + "/2026/11/" + "b".repeat(32) + ".png", 1234)) : List.of(),
+                preview ? 1234 : 0, 2, 0, 1, stage == Stage.COMPLETED ? 1 : 0, 0, stage == Stage.FAILED ? 1 : 0,
+                base + "/uploads/cleanup/preview", base + "/uploads/cleanup/confirm", preview ? "preview-only" : null,
+                List.of(stage == Stage.FAILED ? "Could not check storage. Scan again." : "Upload cleanup preview.")));
+    }
+
     /** Every page and the states it has, in display order. */
     static Map<String, Set<String>> catalog() {
         Map<String, Set<String>> catalog = new LinkedHashMap<>();
@@ -154,6 +176,7 @@ final class PageFixtures {
         catalog.put("list", listStates);
         catalog.put("detail", RecordFixtures.detailStates());
         catalog.put("form", FormFixtures.states());
+        catalog.put("upload-cleanup", Set.of("normal", "scanning", "preview", "empty", "completed", "failed"));
         catalog.put("error", ERROR.keySet());
         return catalog;
     }
