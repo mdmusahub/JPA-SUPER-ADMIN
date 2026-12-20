@@ -2,6 +2,8 @@ package io.github.mdmusahub.jpaadmin.sample;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.mdmusahub.jpaadmin.sample.domain.Category;
+import jakarta.persistence.EntityManager;
 import java.awt.image.BufferedImage;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -10,8 +12,11 @@ import java.util.List;
 import javax.imageio.ImageIO;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 
 /**
  * What the pages do when a person uses them, in a real browser (headless Chrome or Edge, the JDK-only driver, real trusted key
@@ -45,6 +50,36 @@ class ConsoleBehaviourBrowserTest {
             Thread.sleep(100);
         }
         return last;
+    }
+
+    @Autowired
+    private EntityManager manager;
+
+    @Autowired
+    private PlatformTransactionManager transactions;
+
+    @Test
+    void keyboardSearchReturnsFocusToThePickerOnAPhone() throws Exception {
+        try (ConsoleBrowser browser = ConsoleBrowser.open(port)) {
+            var transaction = new TransactionTemplate(transactions);
+            transaction.executeWithoutResult(status -> {
+                for (int i = 0; i < 201; i++) {
+                    manager.persist(new Category("Keyboard picker " + i, "test"));
+                }
+            });
+            try {
+                browser.viewport(375, 812, true);
+                browser.go("/product/new");
+                browser.jsAndWait("var q=document.querySelector('#q-category'); q.value='picker 200'; q.focus();"
+                        + "q.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',bubbles:true})); 'ok'");
+                assertThat(waitFor(browser, "document.activeElement.id", "f-category")).isEqualTo("f-category");
+                assertThat(browser.js("document.querySelector('#f-category').textContent")).contains("Keyboard picker 200");
+                assertThat(browser.js("String(document.documentElement.scrollWidth <= innerWidth)")).isEqualTo("true");
+            } finally {
+                transaction.executeWithoutResult(status -> manager.createQuery(
+                        "delete from Category c where c.name like 'Keyboard picker %'").executeUpdate());
+            }
+        }
     }
 
     // ---- the chart's range links ----------------------------------------------------------------------------------

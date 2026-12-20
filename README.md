@@ -6,7 +6,7 @@
 
 An open-source admin console for Spring Boot. Add one dependency, set two properties, open `/admin`, and manage every JPA entity of your application, much like Django Admin. Entities are discovered automatically; there is nothing to register and no front-end build.
 
-**Version 0.1.0.** Spring Boot 4.1 and Java 17 or newer. Documentation: <https://mdmusahub.github.io/JPA-SUPER-ADMIN/>. What changed: [CHANGELOG.md](CHANGELOG.md).
+**Version 0.2.0.** Spring Boot 4.1 and Java 17 or newer. Documentation: <https://mdmusahub.github.io/JPA-SUPER-ADMIN/>. What changed: [CHANGELOG.md](CHANGELOG.md).
 
 ![The product list in the light theme](docs/images/list-light.png)
 
@@ -35,7 +35,7 @@ Requirements: Java 17 or newer, a Spring Boot 4.1 application with Spring Data J
    <dependency>
        <groupId>io.github.mdmusahub</groupId>
        <artifactId>springboot-super-admin</artifactId>
-       <version>0.1.0</version>
+       <version>0.2.0</version>
        <type>pom</type>
    </dependency>
    ```
@@ -57,7 +57,7 @@ To see it with demo data first, build and run the sample application (do not use
 mvn -pl sample-app -am package -DskipTests
 $env:JPA_ADMIN_USERNAME = 'admin'
 $env:JPA_ADMIN_PASSWORD = '<12 or more characters>'
-java -jar sample-app/target/sample-app-0.1.0.jar
+java -jar sample-app/target/sample-app-0.2.0.jar
 ```
 
 ## Configuration at a glance
@@ -111,7 +111,7 @@ public class Person {
 
 ## Security notes
 
-The console is a high-value target: serve it over HTTPS, set `Secure` and `SameSite` on your session cookie yourself (the console never changes global cookie settings), and put it behind a VPN or an IP allow-list when it faces the internet. Login rate limiting is planned for v0.2.
+The console is a high-value target: serve it over HTTPS, set `Secure` and `SameSite` on your session cookie yourself (the console never changes global cookie settings), and put it behind a VPN or an IP allow-list when it faces the internet. Starting in 0.2.0, [console sign-in limits](docs/security.md#login-rate-limiting) apply independently on each running instance.
 
 To report a vulnerability, **do not open a public issue**: see [SECURITY.md](SECURITY.md) (GitHub private vulnerability reporting, or email).
 

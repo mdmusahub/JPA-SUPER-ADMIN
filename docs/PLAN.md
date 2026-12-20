@@ -173,7 +173,7 @@ Drag and drop or click. The client checks type and size, shows a preview and pro
 - Sensitive field names are matched case-insensitively, ignoring `_` and `-`, as substrings of the configured names, plus `@AdminSensitive`.
 - Production guard: under the `prod` profile, startup fails if the password is shorter than 12 characters or is on a list of common passwords. Under other profiles a weak password logs a warning.
 - Uploads also require a valid signed upload ticket (see Uploads).
-- Login rate limiting is planned for v0.2. Document HTTPS, VPN or IP allow-list for internet-facing apps.
+- In 0.2.0, limit console sign-ins per username and client address on each instance (D-147). Use the [approved login messages](logs/0.2.0-plan-login-rate-limit.md) for all names. Warn on the fourth failure and show the lock message when either limit is reached and throughout the lock. Document HTTPS, VPN or IP allow-list for internet-facing apps.
 
 ## 9. Routes
 
@@ -490,7 +490,7 @@ Name checked on Maven Central and GitHub. Apache 2.0 licence. README, CONTRIBUTI
 
 | Risk | Mitigation |
 |---|---|
-| Exposed admin panel is a high-value target | Secure defaults, HTTPS guidance, rate limiting in v0.2, Security page |
+| Exposed admin panel is a high-value target | Secure defaults, HTTPS guidance, per-instance login limits, Security page |
 | Uploads open an attack surface | Strict validation, random names, no execution, authenticated serving, tests |
 | Lazy loading and entity cycles | Read-only transactions, map to display values, never render collections |
 | Larger v0.1 scope | Strict phase order, each phase shippable, S3 already moved to v0.2 |
@@ -501,7 +501,7 @@ Name checked on Maven Central and GitHub. Apache 2.0 licence. README, CONTRIBUTI
 
 ## 16. Roadmap after v0.1
 
-v0.2 login rate limiting, S3 storage provider, multi-value filters. v0.3 audit log. v0.4 multiple admins and enforced per-entity permissions. v0.5 inline child rows and quick-create from relation pickers. v0.6 galleries and image thumbnails. v1.0 stable API, `@Embedded`, composite keys, translations.
+v0.2 S3 storage provider, multi-value filters. v0.3 audit log. v0.4 multiple admins and enforced per-entity permissions. v0.5 inline child rows and quick-create from relation pickers. v0.6 galleries and image thumbnails. v1.0 stable API, `@Embedded`, composite keys, translations.
 
 ## 17. Timeline (solo developer with Claude Code)
 

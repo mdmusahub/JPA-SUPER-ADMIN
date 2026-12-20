@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" th:replace="~{jpa-admin/layout :: layout('Upload cleanup', ~{::main}, true, null)}">
+<body>
+<main id="main" class="content" tabindex="-1">
+  <h1 class="page-title">Upload cleanup</h1>
+  <section class="card welcome upload-cleanup" aria-labelledby="scan-title">
+    <h2 id="scan-title">Unused files</h2>
+    <p th:each="message : ${view.messages}" th:text="${message}" role="status">Status</p>
+    <p class="muted">Files created or modified within the last 24 hours are protected.</p>
+    <a th:if="${view.stage.name() == 'SCANNING'}" th:href="@{${chrome.basePath} + '/uploads/cleanup'}">Refresh status</a>
+    <th:block th:if="${view.stage.name() == 'PREVIEW'}">
+      <p th:text="|${view.referencedCount} referenced · ${view.missingCount} missing · ${view.excludedCount} excluded|">Counts</p>
+      <p th:if="${view.files.isEmpty()}">No files are eligible for deletion.</p>
+      <th:block th:unless="${view.files.isEmpty()}">
+        <h3 th:text="|${view.files.size()} files eligible for deletion (${view.candidateBytes} bytes)|">Files</h3>
+        <ul>
+          <li th:each="file : ${view.files}">
+            <strong th:text="${file.storage}">Storage</strong>
+            <code th:text="${file.key}">Relative key</code>
+            <span th:text="|${file.bytes} bytes|">Size</span>
+          </li>
+        </ul>
+        <form method="post" th:action="@{${view.confirmHref}}">
+          <input type="hidden" th:name="${chrome.csrf.parameterName}" th:value="${chrome.csrf.token}">
+          <input type="hidden" name="confirmationToken" th:value="${view.confirmationToken}">
+          <h3>Confirm permanent deletion</h3>
+          <p id="maintenance-warning">Use a maintenance window. Pause uploads and record changes on all instances
+            and in other applications that share this storage. Keep them paused until cleanup finishes.
+            Deletion cannot be undone.</p>
+          <p>This preview expires after 10 minutes. Scan again if it expires.</p>
+          <div class="field-check">
+            <input type="checkbox" id="acknowledge" name="acknowledge" value="yes" required aria-describedby="maintenance-warning">
+            <label for="acknowledge">I have paused writes and understand that these files will be permanently deleted.</label>
+          </div>
+          <button type="submit" class="btn btn-danger"
+                  th:text="${view.files.size() == 1} ? 'Delete 1 file' : |Delete ${view.files.size()} files|">Delete files</button>
+        </form>
+      </th:block>
+    </th:block>
+    <p th:if="${view.stage.name() == 'COMPLETED' or view.failedCount > 0}"
+       th:text="|${view.deletedCount} deleted · ${view.skippedCount} skipped · ${view.failedCount} failed|">Result</p>
+    <form th:unless="${view.stage.name() == 'SCANNING'}" method="post" th:action="@{${view.previewHref}}">
+      <input type="hidden" th:name="${chrome.csrf.parameterName}" th:value="${chrome.csrf.token}">
+      <button class="btn btn-secondary" type="submit">Scan for unused files</button>
+    </form>
+    <a th:href="@{${chrome.basePath}}">Back to dashboard</a>
+  </section>
+</main>
+</body>
+</html>

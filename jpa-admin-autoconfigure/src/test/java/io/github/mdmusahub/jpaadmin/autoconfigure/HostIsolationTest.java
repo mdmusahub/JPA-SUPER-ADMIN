@@ -246,6 +246,37 @@ class HostIsolationTest {
     }
 
     @Test
+    void aHostsOwnBasicAuthenticationCanNeitherTriggerNorClearAConsoleLock(CapturedOutput output) {
+        ConsoleTestHosts.withBootSecurity().withUserConfiguration(HostWithOwnChain.class).run(context -> {
+            MockMvc mvc = mvc(context);
+            for (int i = 0; i < 20; i++) {
+                assertThat(observe(mvc, get("/api/data").with(httpBasic(CONSOLE_USER, HOST_PASSWORD))).status())
+                        .isEqualTo(401);
+            }
+            var existing = new MockBrowser(mvc);
+            assertThat(existing.signInToConsole("/admin", CONSOLE_USER, CONSOLE_PASSWORD).getRedirectedUrl())
+                    .endsWith("/admin");
+            int start = output.getAll().length();
+            for (int i = 0; i < 5; i++) {
+                assertThat(new MockBrowser(mvc).signInToConsole("/admin", CONSOLE_USER, HOST_PASSWORD)
+                        .getRedirectedUrl()).endsWith("/admin/login?error");
+            }
+            var locked = new MockBrowser(mvc);
+            assertThat(locked.signInToConsole("/admin", CONSOLE_USER, CONSOLE_PASSWORD).getRedirectedUrl())
+                    .endsWith("/admin/login?error");
+            assertThat(output.getAll().substring(start)).doesNotContain(CONSOLE_USER, HOST_PASSWORD, CONSOLE_PASSWORD);
+            assertThat(locked.session().getAttribute("SPRING_SECURITY_LAST_EXCEPTION")).isNull();
+            assertThat(observe(mvc, get("/api/data").with(httpBasic(HOST_USER, HOST_PASSWORD))).status())
+                    .isEqualTo(200);
+            assertThat(observe(mvc, get("/api/data").with(httpBasic(HOST_USER, CONSOLE_PASSWORD))).status())
+                    .isEqualTo(401);
+            assertThat(new MockBrowser(mvc).signInToConsole("/admin", CONSOLE_USER, CONSOLE_PASSWORD)
+                    .getRedirectedUrl()).endsWith("/admin/login?error");
+            assertThat(existing.get("/admin").getStatus()).isEqualTo(200);
+        });
+    }
+
+    @Test
     void theConsolesAdminDoesNotSignInToTheHostsChain() {
         Map<String, Observed> on = run(ConsoleTestHosts.withBootSecurity(), HostWithOwnChain.class, true);
 

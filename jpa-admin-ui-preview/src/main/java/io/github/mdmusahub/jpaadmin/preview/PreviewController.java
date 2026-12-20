@@ -10,6 +10,7 @@ import io.github.mdmusahub.jpaadmin.web.view.FormView;
 import io.github.mdmusahub.jpaadmin.web.view.ListView;
 import io.github.mdmusahub.jpaadmin.web.view.LoginView;
 import io.github.mdmusahub.jpaadmin.web.view.PageChrome;
+import io.github.mdmusahub.jpaadmin.web.view.UploadCleanupView;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.Set;
@@ -94,6 +95,11 @@ class PreviewController {
                 model.addAttribute(PageChrome.VIEW_ATTRIBUTE,
                         PageFixtures.form(state, pageChrome.basePath()).orElseThrow(() -> unknown(page, state)));
                 yield FormView.TEMPLATE;
+            }
+            case "upload-cleanup" -> {
+                model.addAttribute(PageChrome.VIEW_ATTRIBUTE, PageFixtures.cleanup(state, pageChrome.basePath())
+                        .orElseThrow(() -> unknown(page, state)));
+                yield UploadCleanupView.TEMPLATE;
             }
             case "error" -> {
                 model.addAttribute(PageChrome.VIEW_ATTRIBUTE, PageFixtures.error(state).orElseThrow(() -> unknown(page, state)));

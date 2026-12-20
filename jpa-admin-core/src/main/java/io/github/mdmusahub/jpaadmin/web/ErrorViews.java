@@ -11,9 +11,22 @@ import io.github.mdmusahub.jpaadmin.web.view.ErrorView;
  */
 public final class ErrorViews {
 
-    /** The one message shown after a failed sign-in. It never says which of the two fields was wrong. */
+    /** The default message shown after a failed sign-in. It never says which of the two fields was wrong. */
     public static final String SIGN_IN_FAILED =
-            "The username or password is not correct. Check both and try again.";
+            "Sign-in failed. Check your details.";
+
+    public static final String SIGN_IN_NOTICE = "JPA_ADMIN_SIGN_IN_NOTICE";
+
+    public enum SignInNotice {
+        WARNING("Sign-in failed. One more failed attempt will lock sign-in for 15 minutes."),
+        LOCKED("Sign-in is temporarily locked. Try again in 15 minutes.");
+
+        final String text;
+
+        SignInNotice(String text) {
+            this.text = text;
+        }
+    }
 
     private ErrorViews() {
     }

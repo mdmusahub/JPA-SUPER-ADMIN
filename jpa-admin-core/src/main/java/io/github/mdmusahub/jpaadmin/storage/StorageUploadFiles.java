@@ -66,7 +66,9 @@ public final class StorageUploadFiles implements UploadFiles {
         if (type.isEmpty() || !target.get().accept().contains(type.get().mime())) {
             return false;
         }
-        return provider.owns(url);
+        // Reserve before checking existence, so cleanup cannot slip between validation and commit.
+        return (!(provider instanceof LocalStorageProvider local) || local.use.reserve(file.get()))
+                && provider.owns(url);
     }
 
     @Override

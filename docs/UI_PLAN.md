@@ -55,6 +55,7 @@ Defined once, at the contract freeze (section 8). All fields are display-ready s
 | `Cell` | List, detail | `type` (text, number, boolean, enum, relation, date, image, file, masked, empty), `display`, `tone`, `href`, `title` (hover text) |
 | `DetailView` | Detail | `title`, `entityLabel`, `id`, `fields` (label, cell), `images`, `actions` (can edit, can duplicate, can delete, delete link) |
 | `FormView` | Create, edit | `mode`, `title`, `entityLabel`, `recordId` (`null` on create), `actionHref`, `cancelHref`, `fields` (key, label, input type, value, required, help text, options, error), `formErrors`, `uploadTicket` per upload field |
+| `UploadCleanupView` | Upload cleanup | `stage`, `files`, `candidateBytes`, `referencedCount`, `missingCount`, `excludedCount`, `deletedCount`, `skippedCount`, `failedCount`, `previewHref`, `confirmHref`, `confirmationToken`, `messages` |
 | `UploadResult` (JSON) | Upload endpoint | `url`, `name`, `size`, `error` |
 | `ErrorView` | Error pages | `status`, `heading`, `hint` |
 
@@ -76,6 +77,7 @@ The records live in `jpa-admin-core/src/main/java/io/github/mdmusahub/jpaadmin/w
 | `Cell` | `Type`, `Tone`, constant `MASK` |
 | `DetailView` | `Field`, `Image`, `Actions` |
 | `FormView` | `Mode`, `Field` (`InputType`), `Option` (also used by filter definitions) |
+| `UploadCleanupView` | `Stage`, `FileEntry` (storage, relative key, bytes) |
 | `UploadResult` | none. `success(...)` or `failure(...)` |
 | `ErrorView` | none |
 
@@ -96,6 +98,8 @@ Conventions the records enforce or assume:
 - A `RELATION` cell links to the related record when its column names a target in the console (a hidden target has no link, D-54, D-70). The identifier cell of a row links to the record. A `TEXT` or `NUMBER` cell with an `href` is such a link.
 - `FormView.recordId` is present exactly in `EDIT` mode. The duplicate flow is a `CREATE` form that is pre-filled, so it has no `recordId`.
 - Phase 8 conventions of `FormView`, with no change to the record (D-75): the edit form's `actionHref` carries the version the form was opened with (`?jpa-admin-version=N`, only for an entity with a `@Version`); a `SELECT` field with no `options` is a notice (its `help` says why) and prints no control, and every other select starts with a blank option ("None" or "Choose..."); `formErrors` holds the whole-form sentences, led by one line that counts the fields with errors; a `MASKED` field has no value in any mode and its input has no `value` attribute; an `UPLOAD` field is rendered by `fragments/uploader.html` since Phase 9b (U6, D-96).
+- From 0.2.0 (D-145), `FormView.Field.InputType.RELATION_PICKER` uses `value` for the selected ID and `selected` for its resolved `Option`. Both are null when unselected. `options` holds up to 20 matches. `searchMessage` holds a fixed status after Search. Other input types leave both new components null. The existing POST action handles Search and Save separately.
+- From 0.2.0 (D-146), `jpa-admin/upload-cleanup` uses `chrome` and `view` (`UploadCleanupView`). READY offers a scan. SCANNING offers a status refresh. PREVIEW lists relative keys, sizes and counts. Only a nonempty preview carries a confirmation token and shows the maintenance warning and required acknowledgement. COMPLETED and FAILED show the outcome. Both actions use ordinary forms with CSRF.
 - The login page also receives a `PageChrome`, with an empty sidebar and `user` `null`, for the base path, theme and CSRF token.
 - A record count (`PageChrome.NavItem.count`, `DashboardView.EntityCard.count`) is a `Long`: a number, or `null` when the console could not read it, in which case the page prints "unavailable" and the entity is left out of `DashboardView.Stats.totalRecords` and `largestTable` (D-44). `PageChrome.user` is the signed-in username or `null`; it holds no credential (SEC-1).
 
@@ -110,6 +114,7 @@ Conventions the records enforce or assume:
 | Create and edit | `jpa-admin/form` | `chrome`, `view` (`FormView`) |
 | Error | `jpa-admin/error` | `chrome`, `view` (`ErrorView`) |
 | Chart data | none (JSON body) | `ChartSeries` |
+| Upload cleanup | `jpa-admin/upload-cleanup` | `chrome`, `view` (`UploadCleanupView`) |
 | Upload result | none (JSON body) | `UploadResult` |
 
 The names are constants in the records (`PageChrome.ATTRIBUTE`, `PageChrome.VIEW_ATTRIBUTE`, and `TEMPLATE` on each page record), so controllers and the preview app use the same strings as the tests.
@@ -135,6 +140,7 @@ The backend builds every link the page prints; templates only print them. Every 
 | `DetailView.Actions` | `deleteHref` (present exactly when delete is offered) |
 | `FormView` | `actionHref`, `cancelHref` |
 | `DetailView.Image` | `url` |
+| `UploadCleanupView` | `previewHref`, `confirmHref` |
 | `UploadResult` | `url` (success only) |
 
 The four gaps found at the freeze (sort links, page links and page sizes, export link, form identity) were closed by D-28 on 2026-11-01. There are no open contract questions.

@@ -18,6 +18,25 @@ The console has its **own** Spring Security filter chain, matched to the console
 - The console keeps its sign-in, its CSRF token and the page you wanted under its own names (`JPA_ADMIN_...`) in the shared session, so it and your application never read or overwrite each other's.
 - **The console does not change any global session or cookie setting**, because those would change your application too. Set `server.servlet.session.cookie.secure=true` and `server.servlet.session.cookie.same-site=lax` yourself (see [Deployment](deployment.md)).
 
+### Login rate limiting
+
+Starting in 0.2.0, a failed console sign-in counts against two independent limits over the last 10 minutes.
+
+- Five failures for the same submitted username block that name across addresses.
+- Twenty failures from the same address block that address across usernames.
+
+Each block lasts 15 minutes from the failure that triggered it. Even the correct password is refused while either block is active. Wait for both to expire. Retrying while blocked does not extend the deadline. A successful sign-in clears the history for that name and address. A new browser session cannot bypass a block. Existing signed-in sessions stay usable.
+
+| Failed sign-in | Alert |
+| --- | --- |
+| Username failures 1 to 3 | Sign-in failed. Check your details. |
+| Username failure 4 | Sign-in failed. One more failed attempt will lock sign-in for 15 minutes. |
+| Username failure 5, address failure 20 or any attempt during either lock | Sign-in is temporarily locked. Try again in 15 minutes. |
+
+Known and unknown names follow the same rules. The alert shows the lock duration, not the remaining time. Someone who knows the administrator's name can deliberately cause a temporary block. Restrict network access to the console.
+
+Limits are fixed and apply only to the console. Each instance keeps up to 5,000 name keys and 5,000 address keys in memory. When a table is full, attempts requiring a new key are refused until space is available. Restarting clears both tables. For several instances, use a common gateway if you need a shared limit. See [deployment](deployment.md) for trusted proxy configuration.
+
 ### CSRF
 
 Every request that changes something needs the CSRF token: forms carry it, and script sends it in a header. A request without it is refused with the console's own "access denied" page.
@@ -53,7 +72,6 @@ A file is trusted for what its first bytes say and for nothing else. An upload n
 
 ## What it does not do (yet)
 
-- **No login rate limiting.** Planned for version 0.2. Until then, keep the console off the open internet (see the checklist).
 - **One administrator, no roles, no audit log.** Planned for later versions.
 - **It does not make your connection private.** HTTPS is yours to set up. Under the `prod` profile the console logs a warning at startup when nothing says it is reached over HTTPS.
 

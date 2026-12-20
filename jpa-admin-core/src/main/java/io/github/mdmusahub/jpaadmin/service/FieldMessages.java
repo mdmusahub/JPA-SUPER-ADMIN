@@ -91,12 +91,12 @@ public final class FieldMessages {
     /** A relation that would have more than the bound of choices. */
     public static String tooManyChoices(String label, int bound) {
         return "The " + label.toLowerCase(Locale.ROOT) + " cannot be set here: it has more than " + bound
-                + " records to choose from, which this version of the console cannot list. It keeps its current value.";
+                + " records and no searchable label. It keeps its current value.";
     }
 
     /** The help text of a relation field that is shown as a notice because it has too many choices. */
     public static String tooManyChoicesNotice(int bound) {
-        return "This field has more than " + bound + " records to choose from, so it cannot be set here yet. "
+        return "This field has more than " + bound + " records and no searchable label. "
                 + "It keeps its current value.";
     }
 

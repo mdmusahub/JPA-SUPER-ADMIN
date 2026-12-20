@@ -16,10 +16,10 @@ import java.util.Map;
 /**
  * The records a to-one relation can point at, as choices: the target's identifier and label only, ordered by label (a
  * missing label last) and then by identifier, at most {@value #BOUND} of them (D-63). One row more is read to find out
- * whether there are more; a target with more records than the bound has <em>no</em> choices at all, never a list cut short.
+ * whether there are more. Large targets have no dropdown choices. The form can use {@link RelationPicker} instead.
  *
- * <p>The filter dropdown and the form's select share this one rule, and the form checks a posted id against {@link #ids()}:
- * an id that is not a choice never reaches an entity. It selects no entity, no collection and no other attribute, and a
+ * <p>The filter dropdown and the form's select share this rule. For small targets the form checks a posted ID against
+ * {@link #ids()}. This query selects no entity, no collection and no other attribute, and a
  * label is never a sensitive attribute (see {@code ListColumns#labelAttributeOf}).
  *
  * <p>Package-private: it is a rule, not API.

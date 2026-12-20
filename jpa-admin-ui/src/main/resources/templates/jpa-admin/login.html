@@ -31,7 +31,7 @@
 
     <div th:if="${view.error != null}" id="sign-in-error" class="alert alert-error" role="alert">
       <th:block th:replace="~{jpa-admin/fragments/icons :: alert}"></th:block>
-      <span th:text="${view.error}">The username or password is not correct.</span>
+      <span th:text="${view.error}">Sign-in failed. Check your details.</span>
     </div>
 
     <form method="post" th:attr="action=@{${chrome.basePath} + '/login'}" class="form-stack">

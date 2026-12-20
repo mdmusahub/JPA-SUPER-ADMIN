@@ -352,6 +352,21 @@ html:not(.js) .nav-search {
   gap: var(--s2);
 }
 
+.upload-cleanup {
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+
+.upload-cleanup form {
+  display: grid;
+  gap: var(--s3);
+  justify-items: start;
+}
+
+.upload-cleanup ul {
+  padding-inline-start: var(--s4);
+}
+
 /* ---- dashboard -------------------------------------------------------------------------------------------- */
 
 .page-intro {

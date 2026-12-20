@@ -50,6 +50,7 @@ public final class LocalStorageProvider implements StorageProvider {
     private final Collection<Path> webRoots;
     private final SecureRandom random;
     private final Clock clock;
+    final UploadUse use = new UploadUse();
 
     /**
      * @param storages         the configured storages by name; only those of type {@code local} are served
@@ -224,6 +225,21 @@ public final class LocalStorageProvider implements StorageProvider {
     }
 
     // ---- open and delete ----------------------------------------------------------------------------------------------------------
+
+    Path cleanupRoot(String storage) throws IOException {
+        if (!supports(storage)) {
+            throw new IOException("Unknown storage");
+        }
+        return LocalCleanup.checkedRoot(location(storage));
+    }
+
+    LocalCleanup.Stamp inspectForCleanup(StoredFile file) throws IOException {
+        return LocalCleanup.inspect(cleanupRoot(file.storage()), file);
+    }
+
+    boolean removeIfUnchanged(StoredFile file, LocalCleanup.Stamp stamp) throws IOException {
+        return LocalCleanup.remove(cleanupRoot(file.storage()), file, stamp);
+    }
 
     @Override
     public Optional<StoredContent> open(String storage, String key) throws IOException {

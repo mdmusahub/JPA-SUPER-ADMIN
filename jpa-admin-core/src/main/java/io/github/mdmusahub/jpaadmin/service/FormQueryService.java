@@ -36,8 +36,7 @@ import org.springframework.transaction.annotation.Transactional;
  * label, and for each editable field its value (for a to-one relation the target's identifier, through a {@code LEFT JOIN}).
  * It never selects an entity, a collection, a hidden attribute or a <b>sensitive</b> attribute (SEC-1): a masked field has
  * no value to read. So no entity or proxy exists whatever the host's open-in-view setting is (D-29). The choices of a
- * relation are one more small statement each, and a target with more than {@value RelationChoices#BOUND} records has none
- * (D-63): the field is then a notice, and a save that would change it is refused for that field only (D-75).
+ * relation are one more bounded statement each. Large targets use a separate lookup for a selected ID.
  *
  * <p>The starting values of a create form are the entity's own defaults, read from a fresh instance of its class (never
  * from the database); the starting values of a duplicate are the {@link CopySeed}.
@@ -206,6 +205,42 @@ public class FormQueryService {
                 fields(entity, plan, false, editable -> values.get(editable.key()))));
     }
 
+    /** Rebuild a draft after a search or failed save, retaining the original edit version. */
+    @Transactional(readOnly = true)
+    public FormPage redisplay(AdminEntity entity, String id, String version, Function<String, String> posted,
+                              Map<String, String> errors, String searchKey, String query) {
+        FormPage base = id == null ? blank(entity) : record(entity, id).orElseThrow(RecordNotFoundException::new);
+        FormPage draft = base.reshown(posted, errors);
+        List<FormView.Field> shown = new ArrayList<>();
+        boolean found = false;
+        for (FormView.Field field : draft.fields()) {
+            String key = field.key();
+            if (field.inputType() == InputType.RELATION_PICKER) {
+                EditableFields.Editable editable = plan(entity).stream().filter(e -> e.key().equals(key))
+                        .findFirst().orElseThrow();
+                String text = posted.apply(key);
+                boolean searching = key.equals(searchKey);
+                found |= searching;
+                shown.add(picker(editable).field(editable.field(), field.required(), text == null ? field.value() : text,
+                        searching ? query : null, errors.get(key)));
+            } else if (field.inputType() == InputType.UPLOAD && field.value() != null
+                    && !uploads.accepts(entity.urlName(), key, field.value())) {
+                shown.add(base.fields().get(shown.size()));
+            } else {
+                shown.add(field);
+            }
+        }
+        if (searchKey != null && !found) {
+            throw new RecordNotFoundException();
+        }
+        return new FormPage(base.recordId(), version, base.label(), shown);
+    }
+
+    private RelationPicker picker(EditableFields.Editable editable) {
+        AdminEntity target = registry.find(editable.field().targetEntity()).orElseThrow(RecordNotFoundException::new);
+        return new RelationPicker(entityManager, target, editable.relation());
+    }
+
     // ---- the fields --------------------------------------------------------------------------------------------------
 
     private List<FormView.Field> fields(AdminEntity entity, List<EditableFields.Editable> plan, boolean creating,
@@ -252,6 +287,11 @@ public class FormQueryService {
         } else if (editable.relation() != null) {
             RelationChoices choices = RelationChoices.read(entityManager, editable.relation());
             if (choices.overTheBound()) {
+                RelationPicker picker = picker(editable);
+                if (picker.available()) {
+                    return picker.field(field, required, value, null, null);
+                }
+                value = null;
                 help = FieldMessages.tooManyChoicesNotice(RelationChoices.BOUND);
             } else if (choices.options().isEmpty() && field.required()) {
                 help = FieldMessages.noChoicesNotice();

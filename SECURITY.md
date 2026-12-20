@@ -43,6 +43,6 @@ The promises the console makes (they are listed as rules SEC-1 to SEC-15 and UPL
 
 ## What is not in scope
 
-- A console served over plain HTTP, on a public address with no VPN or allow-list, or with a weak password. The documentation says how to set it up safely ([Security](https://mdmusahub.github.io/JPA-SUPER-ADMIN/security/)), and login rate limiting is planned for v0.2.
+- A console served over plain HTTP, on a public address with no VPN or allow-list, or with a weak password. The documentation says how to set it up safely ([Security](https://mdmusahub.github.io/JPA-SUPER-ADMIN/security/)). The per-instance sign-in limits introduced in 0.2.0 still allow a visitor who knows the admin name to temporarily block new sign-ins.
 - A problem that needs the administrator's own password, or the host's database or file system, to begin with.
 - Reports from automated scanners with no demonstrated effect, missing headers that the console does not claim to set, and findings in a dependency that the project's build does not use.

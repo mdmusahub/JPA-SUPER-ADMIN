@@ -1,6 +1,7 @@
 package io.github.mdmusahub.jpaadmin.web.view;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -19,7 +20,21 @@ class ViewRecordsConstructionTest {
         assertThat(Samples.detail()).isNotNull();
         assertThat(Samples.form()).isNotNull();
         assertThat(Samples.upload()).isNotNull();
+        assertThat(new UploadCleanupView(UploadCleanupView.Stage.READY, List.of(), 0, 0, 0, 0, 0, 0, 0,
+                "/admin/uploads/cleanup/preview", "/admin/uploads/cleanup/confirm", null, List.of())).isNotNull();
         assertThat(Samples.error()).isNotNull();
+    }
+
+    @Test
+    void onlyAReviewWithCandidatesCarriesConsent() {
+        var file = new UploadCleanupView.FileEntry("default", "key", 42);
+        for (var stage : UploadCleanupView.Stage.values()) {
+            assertThatThrownBy(() -> new UploadCleanupView(stage, List.of(), 0, 0, 0, 0, 0, 0, 0,
+                    "/preview", "/confirm", "invalid", List.of())).isInstanceOf(IllegalArgumentException.class);
+        }
+        assertThatThrownBy(() -> new UploadCleanupView(UploadCleanupView.Stage.PREVIEW, List.of(file),
+                42, 0, 0, 0, 0, 0, 0, "/preview", "/confirm", null, List.of()))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test

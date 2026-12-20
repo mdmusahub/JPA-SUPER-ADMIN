@@ -30,12 +30,12 @@ class ViewContractDocumentationTest {
     }
 
     @Test
-    void contractHasTheTenTopLevelRecordsAndOnePackagePrivateHelper() throws IOException {
+    void contractHasElevenTopLevelRecordsAndOnePackagePrivateHelper() throws IOException {
         List<String> names = sources().stream()
                 .map(p -> p.getFileName().toString().replace(".java", "")).toList();
 
         assertThat(names).containsExactlyInAnyOrder("PageChrome", "LoginView", "DashboardView", "ChartSeries",
-                "ListView", "Cell", "DetailView", "FormView", "UploadResult", "ErrorView", "Hrefs");
+                "ListView", "Cell", "DetailView", "FormView", "UploadResult", "UploadCleanupView", "ErrorView", "Hrefs");
     }
 
     @Test

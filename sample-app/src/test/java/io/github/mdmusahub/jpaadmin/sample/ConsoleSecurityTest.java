@@ -141,7 +141,13 @@ class ConsoleSecurityTest {
             throws Exception {
         List<MockHttpServletResponse> responses = new ArrayList<>();
         MockBrowser wrong = new MockBrowser(mvc);
-        responses.add(wrong.signInToConsole("/admin", WRONG_USER, WRONG_PASSWORD));
+        // Include both the threshold failure and a subsequent refusal in the TRACE and session checks.
+        for (int i = 0; i < 6; i++) {
+            var response = wrong.signInToConsole("/admin", WRONG_USER, WRONG_PASSWORD);
+            assertThat(response.getRedirectedUrl()).isEqualTo("/admin/login?error");
+            responses.add(response);
+        }
+        assertThat(wrong.session().getAttribute("SPRING_SECURITY_LAST_EXCEPTION")).isNull();
         responses.add(wrong.get("/admin/login?error"));
         MockBrowser browser = new MockBrowser(mvc);
         responses.add(browser.get("/admin/login"));

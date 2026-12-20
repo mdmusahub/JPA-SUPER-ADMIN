@@ -68,6 +68,10 @@ class ViewHrefRuleTest {
                     List.of())),
             place("FormView.cancelHref", h -> new FormView(FormView.Mode.CREATE, "t", "e", null, "/a", h, List.of(),
                     List.of())),
+            place("UploadCleanupView.previewHref", h -> new UploadCleanupView(UploadCleanupView.Stage.READY,
+                    List.of(), 0, 0, 0, 0, 0, 0, 0, h, "/admin/uploads/cleanup/confirm", null, List.of())),
+            place("UploadCleanupView.confirmHref", h -> new UploadCleanupView(UploadCleanupView.Stage.READY,
+                    List.of(), 0, 0, 0, 0, 0, 0, 0, "/admin/uploads/cleanup/preview", h, null, List.of())),
             place("DetailView.Image.url", h -> new DetailView.Image(h, "l")),
             place("UploadResult.url", h -> UploadResult.success(h, "n", 1)),
             place("State.href", h -> new ListView.State(h, 25, null, "/a")),
@@ -215,6 +219,7 @@ class ViewHrefRuleTest {
                 Map.entry("showAllColumnsHref", 1L), Map.entry("clearSearchHref", 1L),
                 Map.entry("removeHref", 1L), Map.entry("firstHref", 1L), Map.entry("prevHref", 1L),
                 Map.entry("nextHref", 1L), Map.entry("lastHref", 1L), Map.entry("exportHref", 1L),
+                Map.entry("previewHref", 1L), Map.entry("confirmHref", 1L),
                 Map.entry("bulkDeleteHref", 1L), Map.entry("deleteHref", 1L),
                 Map.entry("actionHref", 1L), Map.entry("cancelHref", 1L), Map.entry("url", 2L),
                 Map.entry("basePath", 1L)));

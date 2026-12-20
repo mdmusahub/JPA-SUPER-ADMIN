@@ -38,6 +38,30 @@
       <input type="hidden" th:name="${field.key}" th:value="${field.value}" data-upload-value>
     </th:block>
 
+    <th:block th:case="'RELATION_PICKER'">
+      <label th:for="'q-' + ${field.key}" th:text="'Search by label for ' + ${field.label}">Search by label</label>
+      <input type="search" class="input" autocomplete="off" data-relation-query
+             th:id="'q-' + ${field.key}" th:name="'jpa-admin-query-' + ${field.key}"
+             th:attr="aria-describedby=${'h-' + field.key}">
+      <button type="submit" class="btn btn-secondary" name="jpa-admin-search" th:value="${field.key}"
+              formnovalidate th:attr="aria-label=${'Search for ' + field.label}">Search</button>
+      <p th:if="${field.searchMessage != null}" class="field-help" role="status" data-relation-status
+         th:id="'result-' + ${field.key}" th:text="${field.searchMessage}">Search results</p>
+      <label th:for="'f-' + ${field.key}">
+        <span th:text="${field.label}">Label</span>
+        <span class="required-mark" th:if="${field.required}" aria-hidden="true">*</span>
+        <span class="visually-hidden" th:if="${field.required}"> (required)</span>
+      </label>
+      <select class="input" th:id="'f-' + ${field.key}" th:name="${field.key}" th:required="${field.required}"
+              th:attr="aria-invalid=${field.error != null} ? 'true', aria-describedby=${describedby}">
+        <option value="" th:selected="${field.selected == null}" th:text="${field.required} ? 'Choose...' : 'None'">None</option>
+        <option th:if="${field.selected != null}" selected="selected" th:value="${field.selected.value}"
+                th:text="${field.selected.label}">Current selection</option>
+        <option th:each="match : ${field.options}" th:unless="${match.value == field.value}"
+                th:value="${match.value}" th:text="${match.label}">Match</option>
+      </select>
+    </th:block>
+
     <th:block th:case="'SELECT'">
       <th:block th:if="${field.options.isEmpty()}">
         <p class="field-label">

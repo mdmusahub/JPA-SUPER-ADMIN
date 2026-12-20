@@ -72,6 +72,19 @@ class PreviewPagesTest {
     }
 
     @Test
+    void onlyAReviewWithCandidatesOffersConfirmationAndTheMaintenanceWarning() throws Exception {
+        for (String state : PageFixtures.catalog().get("upload-cleanup")) {
+            String html = render("upload-cleanup", state);
+            if (state.equals("preview")) {
+                assertThat(html).contains("maintenance window", "name=\"acknowledge\"", "name=\"confirmationToken\"",
+                        "action=\"/admin-preview/uploads/cleanup/confirm\"", "method=\"post\"", "name=\"_csrf\"");
+            } else {
+                assertThat(html).doesNotContain("maintenance window", "confirmationToken", "uploads/cleanup/confirm");
+            }
+        }
+    }
+
+    @Test
     void theCatalogHoldsTheFixturesOfFixturesMd() {
         assertThat(PageFixtures.catalog().get("login")).containsExactly("normal", "bad-credentials", "logged-out", "long-title");
         assertThat(PageFixtures.catalog().get("dashboard")).startsWith("minimal", "normal", "no-chart",
@@ -119,7 +132,8 @@ class PreviewPagesTest {
         assertThat(count(html, "aria-describedby=\"sign-in-error\"")).isEqualTo(2);
         assertThat(count(html, "aria-invalid=\"true\"")).isEqualTo(2);
         // The message never says which field was wrong.
-        assertThat(ErrorViews.SIGN_IN_FAILED.toLowerCase()).contains("username or password").doesNotContain("unknown user");
+        assertThat(ErrorViews.SIGN_IN_FAILED).isEqualTo("Sign-in failed. Check your details.")
+                .doesNotContainIgnoringCase("unknown user").doesNotContainIgnoringCase("locked");
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.github.mdmusahub.jpaadmin.testsupport.uploadmodel;
 
+import io.github.mdmusahub.jpaadmin.annotation.AdminHidden;
 import io.github.mdmusahub.jpaadmin.annotation.AdminUpload;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -35,6 +36,14 @@ public class Dossier {
 
     @AdminUpload
     private Integer wrongType;
+
+    @AdminHidden
+    @AdminUpload
+    private String privateAttachment;
+
+    public void setPrivateAttachment(String value) {
+        privateAttachment = value;
+    }
 
     public Long getId() {
         return id;

@@ -28,7 +28,7 @@
   var summary = form.querySelector('[data-form-summary]');
   var discard = document.querySelector('[data-form-discard]');
   var cancel = document.querySelector('[data-form-cancel] > summary');
-  var dirty = summary !== null; // a page shown again after a refused save holds what the visitor typed
+  var dirty = summary !== null || form.querySelector('[data-relation-status]') !== null;
   var leaving = false;
 
   function markChanged() {

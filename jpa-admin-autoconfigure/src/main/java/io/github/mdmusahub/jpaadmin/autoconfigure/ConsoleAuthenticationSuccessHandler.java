@@ -1,6 +1,7 @@
 package io.github.mdmusahub.jpaadmin.autoconfigure;
 
 import io.github.mdmusahub.jpaadmin.web.BasePath;
+import io.github.mdmusahub.jpaadmin.web.ErrorViews;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
@@ -51,6 +52,9 @@ final class ConsoleAuthenticationSuccessHandler implements AuthenticationSuccess
     @Override
     public void onAuthenticationSuccess(HttpServletRequest request, HttpServletResponse response,
                                         Authentication authentication) throws IOException {
+        if (request.getSession(false) != null) {
+            request.getSession(false).removeAttribute(ErrorViews.SIGN_IN_NOTICE);
+        }
         String target = savedTarget(request, response).orElse(basePath.value());
         requestCache.removeRequest(request, response);
         redirectStrategy.sendRedirect(request, response, target);
