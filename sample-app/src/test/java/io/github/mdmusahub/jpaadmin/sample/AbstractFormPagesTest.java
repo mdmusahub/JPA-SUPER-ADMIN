@@ -596,27 +596,71 @@ abstract class AbstractFormPagesTest {
     // ---- a relation with more than 200 records -----------------------------------------------------------------------------
 
     @Test
-    void aRelationWithMoreThan200RecordsIsANoticeAndAChangeToItIsRefusedForThatFieldOnly() throws Exception {
+    void searchReloadsWithoutScriptAndOnlySaveWritesTheChosenRelation() throws Exception {
         inTransaction(() -> {
-            for (int i = 0; i < 205; i++) {
+            for (int i = 0; i < 500; i++) {
                 entityManager.persist(new Category(NAME + "bulk " + i, "bulk"));
             }
         });
-        try {
-            String html = page("/admin/product/new");
-            assertThat(html).doesNotContain("id=\"f-category\"").contains("class=\"field-notice\"")
-                    .contains("This field has more than 200 records to choose from");
+        long before = count(Product.class);
+        String html = page("/admin/product/new");
+        assertThat(html).contains("id=\"f-category\"", "name=\"jpa-admin-query-category\"",
+                "name=\"jpa-admin-search\"", "formnovalidate").doesNotContain(NAME + "bulk 499");
+        Map<String, String> draft = product("many", electronics());
+        draft.put("jpa-admin-search", "category");
+        draft.put("jpa-admin-query-category", "bulk 499");
+        MockHttpServletResponse response = browser.postUri(actionOf(html), fields(draft, MockBrowser.csrf(html)));
+        assertThat(response.getStatus()).isEqualTo(200);
+        assertThat(count(Product.class)).isEqualTo(before);
+        String results = response.getContentAsString();
+        assertThat(results).contains(NAME + "product many", "Choose a match").doesNotContain(NAME + "bulk 498");
+        Matcher choice = Pattern.compile("<option[^>]*value=\"([0-9]+)\"[^>]*>" + NAME + "bulk 499</option>").matcher(results);
+        assertThat(choice.find()).isTrue();
+        draft.remove("jpa-admin-search");
+        draft.put("category", choice.group(1));
+        draft.put("price", "invalid");
+        MockHttpServletResponse invalid = create("product", draft);
+        assertThat(invalid.getStatus()).isEqualTo(422);
+        assertThat(invalid.getContentAsString()).contains(NAME + "bulk 499");
+        draft.put("price", "19.99");
+        assertThat(browser.postUri(actionOf(results), fields(draft, MockBrowser.csrf(results))).getStatus()).isEqualTo(303);
+        assertThat(count(Product.class)).isEqualTo(before + 1);
+        assertThat(entityManager.createQuery("select p.category.id from Product p where p.sku = :sku", Long.class)
+                .setParameter("sku", SKU + "many").getSingleResult()).isEqualTo(Long.valueOf(choice.group(1)));
+        Long id = productId("many");
+        assertThat(page("/admin/product/new?copyFrom=" + id)).contains(NAME + "bulk 499");
+        String edit = page("/admin/product/" + id + "/edit");
+        assertThat(edit).contains(NAME + "bulk 499");
+        draft.put("jpa-admin-search", "category");
+        draft.put("jpa-admin-query-category", "Electronics");
+        draft.put("name", NAME + "draft");
+        var searched = browser.postUri(actionOf(edit), fields(draft, MockBrowser.csrf(edit)));
+        assertThat(searched.getStatus()).isEqualTo(200);
+        assertThat(searched.getContentAsString()).contains(NAME + "bulk 499", "Electronics", NAME + "draft");
+        assertThat(inTransaction(() -> entityManager.find(Product.class, id).getName())).isEqualTo(NAME + "product many");
+    }
 
-            MockHttpServletResponse response = create("product", product("many", electronics()));
-
-            assertThat(response.getStatus()).isEqualTo(422);
-            String refused = response.getContentAsString();
-            assertThat(refused).contains("id=\"e-category\"").contains("cannot be set here");
-            assertThat(refused).doesNotContain("id=\"e-name\"").doesNotContain("id=\"e-price\"");
-        } finally {
-            inTransaction(() -> entityManager.createQuery("delete from Category c where c.name like :prefix")
-                    .setParameter("prefix", NAME + "bulk %").executeUpdate());
-        }
+    @Test
+    void invalidSearchRequestsCannotFallThroughToSave() throws Exception {
+        long before = count(Product.class);
+        MockBrowser anonymous = new MockBrowser(mvc);
+        String csrf = MockBrowser.csrf(anonymous.get("/admin/login").getContentAsString());
+        var refused = anonymous.postUri("/admin/product", "_csrf", csrf,
+                "jpa-admin-search", "category", "jpa-admin-query-category", "Electronics");
+        assertThat(refused.getStatus()).isIn(302, 303, 401, 403);
+        assertThat(refused.getContentAsString()).doesNotContain("Electronics");
+        Map<String, String> draft = product("badsearch", electronics());
+        draft.put("jpa-admin-search", "price");
+        assertThat(create("product", draft).getStatus()).isEqualTo(400);
+        draft.put("jpa-admin-query-price", "test");
+        assertThat(create("product", draft).getStatus()).isEqualTo(404);
+        assertThat(browser.postUri("/admin/product", "_csrf", token(), "jpa-admin-search", "category",
+                "jpa-admin-search", "category", "jpa-admin-query-category", "test").getStatus()).isEqualTo(400);
+        assertThat(browser.postUri("/admin/product", "_csrf", token(), "jpa-admin-search", "category",
+                "jpa-admin-query-category", "one", "jpa-admin-query-category", "two").getStatus()).isEqualTo(400);
+        assertThat(browser.postUri("/admin/product", "jpa-admin-search", "category",
+                "jpa-admin-query-category", "test").getStatus()).isEqualTo(403);
+        assertThat(count(Product.class)).isEqualTo(before);
     }
 
 }

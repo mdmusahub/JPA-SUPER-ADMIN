@@ -2,6 +2,14 @@
 
 Open `/admin` and sign in with the username and password you set. The sidebar lists every entity, grouped, with its record count; the dashboard shows the counts and the chart below. Open an entity to browse its records: search, sort, filter, hide columns, save a view, export, open a record, create, edit, duplicate or delete one, and delete many at once. Every list, form and page works without JavaScript; script only adds comfort (the `/` key, saved views, the upload progress bar). Light and dark themes follow your system until you choose. The sections below explain the parts that need a few words.
 
+## Cleaning up uploads
+
+Open **Dashboard → Maintenance → Upload cleanup**. Start with **Scan for unused files**. A scan changes nothing. Review the results and follow the [maintenance and confirmation steps](file-uploads.md#clean-up-unused-uploads) before deleting anything.
+
+## Choosing a related record
+
+For up to 200 records, use the dropdown. For larger sets, type at least two characters of a label and choose **Search**. Pick one of the first 20 matches or refine the search. Search reloads your draft without saving. Re-enter masked values after the last search and save the form. This works with JavaScript disabled.
+
 ## The "Records created" chart
 
 The dashboard shows how many records of each entity were created on each of the last 7, 30 or 90 days, as stacked bars (one colour per entity), with a legend that gives each entity's total and a closed "Daily counts" table that holds the same numbers as text. The range switch is three plain links (`?range=7`, `?range=30`, `?range=90`); the card needs no script and works with JavaScript off.

@@ -23,6 +23,9 @@ Chart route. `GET {path}/api/stats?range=7|30|90` returns the data of the dashbo
 | GET | `{path}/{entity}/{id}` | Detail |
 | GET/POST | `{path}/{entity}/{id}/edit`, `{path}/{entity}/{id}` | Edit and update |
 | POST | `{path}/{entity}/{id}/delete`, `{path}/{entity}/bulk-delete` | Delete |
+| GET | `{path}/uploads/cleanup` | Show the current administrator session's local upload scan, preview or result. Refreshing never starts work. |
+| POST | `{path}/uploads/cleanup/preview` | Queue a read-only [scan for unused uploads](file-uploads.md#clean-up-unused-uploads) and redirect to the status page. Requires the console administrator and CSRF. |
+| POST | `{path}/uploads/cleanup/confirm` | Confirm the reviewed set with `acknowledge=yes` and the session's single-use `confirmationToken` within ten minutes. Requires the console administrator and CSRF. Pause all writers through completion. |
 | POST | `{path}/uploads` | Upload a file (needs session, CSRF and a valid upload ticket). Returns the stored URL as JSON for `Accept: application/json`; a plain form gets a redirect back to the form page, or an error page |
 | GET | `{path}/files/{storage}/{key}` | Authenticated file serving for local storage. With a `public-path`, also `{public-path}/{key}` without a session |
 | GET | `{path}/api/stats?range=30` | Chart data (JSON) |

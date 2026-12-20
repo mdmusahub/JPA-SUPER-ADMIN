@@ -30,7 +30,7 @@ import org.junit.jupiter.params.provider.MethodSource;
  */
 class CentralBundleScriptTest {
 
-    private static final String VERSION = "0.1.0";
+    private static final String VERSION = "0.2.0";
 
     /** The module folder, the artifactId and whether it is a jar module (a pom module has no jar, sources or javadoc). */
     private record Module(String folder, String artifactId, boolean jar) {
@@ -174,14 +174,14 @@ class CentralBundleScriptTest {
 
     @Test
     void anEmptyFileAndAJunkSignatureAreNotAFile() throws Exception {
-        Path jar = tree.resolve("jpa-admin-core/target/jpa-admin-core-0.1.0.jar");
+        Path jar = tree.resolve("jpa-admin-core/target/jpa-admin-core-0.2.0.jar");
         Files.writeString(jar, "");
         Result empty = run();
         assertThat(empty.exit()).isEqualTo(1);
         assertThat(empty.output()).contains("MISSING:").contains("it is empty");
 
-        Files.writeString(jar, "bytes of jpa-admin-core-0.1.0.jar");
-        Files.writeString(tree.resolve("jpa-admin-ui/target/jpa-admin-ui-0.1.0.jar.asc"), "not a signature\n");
+        Files.writeString(jar, "bytes of jpa-admin-core-0.2.0.jar");
+        Files.writeString(tree.resolve("jpa-admin-ui/target/jpa-admin-ui-0.2.0.jar.asc"), "not a signature\n");
         Result junk = run();
         assertThat(junk.exit()).isEqualTo(1);
         assertThat(junk.output()).contains("it is not an armored signature");
@@ -203,20 +203,20 @@ class CentralBundleScriptTest {
 
     @Test
     void aModuleThatIsNotPublishedMustLeaveNothingThatCouldBeUploaded() throws Exception {
-        write(tree.resolve("sample-app/target/sample-app-0.1.0.jar.asc"), "-----BEGIN PGP SIGNATURE-----\n");
-        write(tree.resolve("jpa-admin-ui-preview/target/jpa-admin-ui-preview-0.1.0-javadoc.jar"), "x");
+        write(tree.resolve("sample-app/target/sample-app-0.2.0.jar.asc"), "-----BEGIN PGP SIGNATURE-----\n");
+        write(tree.resolve("jpa-admin-ui-preview/target/jpa-admin-ui-preview-0.2.0-javadoc.jar"), "x");
 
         Result result = run();
 
         assertThat(result.exit()).isEqualTo(1);
-        assertThat(result.output()).contains("UNEXPECTED:").contains("sample-app-0.1.0.jar.asc")
-                .contains("jpa-admin-ui-preview-0.1.0-javadoc.jar").contains("FAILED: 2 problem(s)");
+        assertThat(result.output()).contains("UNEXPECTED:").contains("sample-app-0.2.0.jar.asc")
+                .contains("jpa-admin-ui-preview-0.2.0-javadoc.jar").contains("FAILED: 2 problem(s)");
     }
 
     @Test
     void aSnapshotIsNeverAReleaseWhateverFilesExist() throws Exception {
         Path pom = tree.resolve("pom.xml");
-        Files.writeString(pom, Files.readString(pom).replaceFirst("(?m)^  <version>0\\.1\\.0</version>", "  <version>0.1.0-SNAPSHOT</version>"));
+        Files.writeString(pom, Files.readString(pom).replaceFirst("(?m)^  <version>0\\.2\\.0</version>", "  <version>0.2.0-SNAPSHOT</version>"));
 
         Result result = run();
 
@@ -232,7 +232,7 @@ class CentralBundleScriptTest {
         Result result = run();
 
         assertThat(result.exit()).isEqualTo(1);
-        assertThat(result.output()).contains("MISSING:").contains("sample-app-0.1.0.pom");
+        assertThat(result.output()).contains("MISSING:").contains("sample-app-0.2.0.pom");
     }
 
     @Test

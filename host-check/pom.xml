@@ -6,7 +6,7 @@
 
   It proves the library is entity-agnostic (ARCH-12, D-26): different entities (Book, Author, Publisher), only the
   starter plus the two required properties, and the console shows all three with the right counts and nothing of the
-  demo shop. Run it with `mvn -f host-check/pom.xml verify` after `mvn install` has put the snapshot in the local
+  demo shop. Run it with `mvn -f host-check/pom.xml verify` after `mvn install` has put the starter in the local
   Maven repository.
 -->
 <project xmlns="http://maven.apache.org/POM/4.0.0"
@@ -38,7 +38,7 @@
     <dependency>
       <groupId>io.github.mdmusahub</groupId>
       <artifactId>springboot-super-admin</artifactId>
-      <version>0.1.0</version>
+      <version>0.2.0</version>
       <type>pom</type>
     </dependency>
 

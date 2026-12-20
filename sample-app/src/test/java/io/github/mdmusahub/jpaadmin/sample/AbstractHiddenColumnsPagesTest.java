@@ -2,6 +2,7 @@ package io.github.mdmusahub.jpaadmin.sample;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.mdmusahub.jpaadmin.service.CountService;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.EntityManagerFactory;
 import java.nio.charset.StandardCharsets;
@@ -33,6 +34,9 @@ abstract class AbstractHiddenColumnsPagesTest {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
+
+    @Autowired
+    private CountService counts;
 
     private MockBrowser browser;
 
@@ -211,6 +215,10 @@ abstract class AbstractHiddenColumnsPagesTest {
 
     @Test
     void hidingCostsNoExtraStatement() throws Exception {
+        // D-136: start both measurements with fresh sidebar counts. Otherwise an older entry can expire
+        // between the two requests, adding unrelated count statements only to the second measurement.
+        counts.clear();
+        page("/admin/product");
         long plain = statements("/admin/product");
         long hidden = statements("/admin/product?hide=category&hide=sku&hide=price");
 

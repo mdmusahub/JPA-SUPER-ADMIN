@@ -1,0 +1,172 @@
+browser Chrome/158.0.8127.38
+ConsoleInsideHostsTest {'tests': 12, 'errors': 0, 'skipped': 0, 'failures': 0}
+ConsoleLoginLimiterTest {'tests': 18, 'errors': 0, 'skipped': 0, 'failures': 0}
+HostIsolationTest {'tests': 16, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure {'tests': 602, 'errors': 0, 'skipped': 0, 'failures': 0}
+FormQueryServiceTest {'tests': 29, 'errors': 0, 'skipped': 0, 'failures': 0}
+RecordWriteServiceTest {'tests': 37, 'errors': 0, 'skipped': 0, 'failures': 0}
+UploadCleanupServiceTest {'tests': 9, 'errors': 0, 'skipped': 0, 'failures': 0}
+ConsoleFormPagesTest {'tests': 21, 'errors': 0, 'skipped': 0, 'failures': 0}
+FileServingTest {'tests': 73, 'errors': 0, 'skipped': 0, 'failures': 0}
+UploadFormPagesTest {'tests': 12, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core {'tests': 4438, 'errors': 0, 'skipped': 142, 'failures': 0}
+PreviewFormPagesTest {'tests': 43, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview {'tests': 2903, 'errors': 0, 'skipped': 0, 'failures': 0}
+ConsoleBehaviourBrowserTest {'tests': 13, 'errors': 0, 'skipped': 0, 'failures': 0}
+ConsoleSecurityTest {'tests': 21, 'errors': 0, 'skipped': 0, 'failures': 0}
+ConsoleSignInTest {'tests': 37, 'errors': 0, 'skipped': 0, 'failures': 0}
+UploadCleanupPagesTest {'tests': 3, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app {'tests': 1164, 'errors': 0, 'skipped': 12, 'failures': 0}
+sample sample-app-0.1.0.jar 11780 password set Sun Dec 20 01:06:56 2026 storage empty
+initial (302, '/admin')
+width login off ['/admin/login', 390, 390, 390, 'complete']
+width login result off ['/admin', 390, 390, 390, 'complete']
+unknown (302, True, 200, True, False, False)
+reset series 1 [(302, True, 200, True, False, False), (302, True, 200, True, False, False), (302, True, 200, True, False, False), (302, True, 200, True, False, False)] (302, '/admin')
+reset series 2 [(302, True, 200, True, False, False), (302, True, 200, True, False, False), (302, True, 200, True, False, False), (302, True, 200, True, False, False)] (302, '/admin')
+lock series [(302, True, 200, True, False, False), (302, True, 200, True, False, False), (302, True, 200, True, False, False), (302, True, 200, True, False, False), (302, True, 200, True, False, False)]
+lock start Sun Dec 20 01:07:06 2026 correct (302, True, 200, True, False, False) existing 200
+GET product 200 72605 delete control - text/html
+GET product/1 200 13018 delete control True text/html
+GET product/new 200 14659 delete control - text/html
+GET product/1/edit 200 14797 delete control - text/html
+GET product/export.csv 200 1961 delete control - text/csv
+GET category 200 30806 delete control - text/html
+GET category/1 200 11826 delete control True text/html
+GET category/new 200 14428 delete control - text/html
+GET category/1/edit 200 14560 delete control - text/html
+GET category/export.csv 200 356 delete control - text/csv
+anonymous  302 /admin/login
+anonymous /uploads/cleanup 302 /admin/login
+anonymous /category 302 /admin/login
+anonymous /product/1 302 /admin/login
+anonymous /product/new 302 /admin/login
+anonymous /product/1/edit 302 /admin/login
+anonymous /product/export.csv 302 /admin/login
+anonymous /files/default/qa.png 302 /admin/login
+no csrf /login 403
+no csrf /logout 403
+no csrf /uploads 403
+no csrf /uploads/cleanup/preview 403
+no csrf /uploads/cleanup/confirm 403
+no csrf /product 403
+no csrf /product/1 403
+no csrf /product/1/delete 403
+no csrf /product/bulk-delete 403
+no csrf /category 403
+no csrf /category/1 403
+no csrf /category/1/delete 403
+no csrf /category/bulk-delete 403
+no csrf search 403
+headers {('nosniff', 'DENY', 'no-referrer')}
+picker 200 6 False
+seed 303 Counter({303: 193})
+picker 200 200 False
+201st 303
+picker 200 0 True
+before search (200, 0, 0)
+search qa category 200 20 draft True min message True hidden/sensitive in text False
+matches [('7', 'QACat001')] [('26', 'QACat020')]
+search q category 200 1 draft True min message True hidden/sensitive in text False
+search  q  category 200 1 draft True min message True hidden/sensitive in text False
+search QA category 200 20 draft True min message True hidden/sensitive in text False
+search %_ category 200 1 draft True min message True hidden/sensitive in text False
+search QACat195 category 200 2 draft True min message True hidden/sensitive in text False
+search qa internalauditentry 400 0 draft False min message False hidden/sensitive in text False
+search qa passwordHash 400 0 draft False min message False hidden/sensitive in text False
+search qa ['category', 'category'] 400 0 draft False min message False hidden/sensitive in text False
+after search (200, 0, 0)
+save validation  422 (200, 0, 0)
+save validation 99999999 422 (200, 0, 0)
+save validation invalid 422 (200, 0, 0)
+width /uploads/cleanup ['/admin/uploads/cleanup', 390, 390, 390, 'complete']
+width /product/new ['/admin/product/new', 390, 390, 390, 'complete']
+width matches ['/admin/product', 390, 390, 390, 'complete']
+browser matches 20
+search q category 200 0 draft True min message True hidden/sensitive in text False
+status q ['Enter at least two characters.']
+search   q   category 200 0 draft True min message True hidden/sensitive in text False
+status   q   ['Enter at least two characters.']
+search %_ category 200 0 draft True min message True hidden/sensitive in text False
+status %_ ['No matches. Try another label.']
+search qa category 200 20 draft True min message True hidden/sensitive in text False
+status qa ['Choose a match below.']
+save ('12', 'QACat006') 303 /admin/product (200, 1, 1)
+upload 1 200 1
+saved relation /product/26 200 True 12
+upload 2 200 2
+upload 3 200 3
+bind /category/7 remove False 303 reference True
+bind /category/7 remove True 303 reference False
+bind /category/8 remove False 303 reference True
+bind /category/9 remove False 303 reference True
+bind /category/9 remove True 303 reference False
+upload 4 200 4
+A default categories\2026\12\0e89c00aefe9177d7b76f02373ae2fda.png 78 (78, 'de831de889497996c202d621c5cd85eb1092c8743d8cb08378c8c3c37f295df4')
+B default categories\2026\12\c0571f7db6abb0aef1f37a797ba32a08.png 78 (78, '360f0f8deb05feb80b4a906ed2e2ebf53db5b404ab72d2bd35a5332155d7b908')
+C default categories\2026\12\efec9750ded77bd45479925cffe16e54.png 78 (78, 'e54b85be85eb7a2424aa43e8cf6be2fca06aa38f9c0e815822f9bb88fc6fe0ab')
+D default categories\2026\12\8ce31607526c0e5b34daee267c7635b9.png 78 (78, 'a9aa66207821c47add539a781f86d3c0447aea1fcbf01d575ed51677eaec43b6')
+before scan 200 True False
+scan 303 200 True ['1 referenced · 0 missing · 3 excluded'] False False
+refresh 200 same manifest True B 200 True references [False, True, False]
+no confirmation False 400 True
+no confirmation True 400 True
+refresh 200 same manifest True B 200 True references [False, True, False]
+width off edit search ['/admin/product/26', 390, 390, 390, 'complete']
+saved relation /product/26 200 True 12
+width off save ['/admin/product/26', 390, 390, 390, 'complete']
+saved relation /product/26 200 True 12
+width /uploads/cleanup ['/admin/uploads/cleanup', 390, 390, 390, 'complete']
+width /product/new ['/admin/product/new', 390, 390, 390, 'complete']
+width matches ['/admin/product', 390, 390, 390, 'complete']
+browser matches 20
+focus f-category
+saved relation /product/26 200 True 12
+width login on ['/admin/login', 390, 390, 390, 'complete']
+form ['/admin/login', None, ['', 'username', 'password'], [], None]
+edit search 200 draft True db original True
+edit search 200 draft True db original True
+path rejection /files/default/qa/%2e%2e%2fqa-missing.png 400 manifest True
+path rejection /uploads/qa/%2e%2e%2fqa-missing 400 manifest True
+path rejection /uploads/cleanup/qa/%2e%2e%2fqa-missing 400 manifest True
+hidden route 404 dashboard visible False
+headers now {('nosniff', 'DENY', 'no-referrer')} bodies 365 markers []
+extra category 303
+search QACat196 category 200 1 draft True min message True hidden/sensitive in text False
+delete category /category/202 303 404
+stale save 422 unavailable True
+saved relation /product/26 200 True 12
+draft create 303
+delete product /product/27 303 404
+unknown 302 True 200 1 retry False name echoed False
+locked valid 302 True 200 1 retry False name echoed False
+locked wrong 302 True 200 1 retry False name echoed False
+same visible text True Sign-in failed. Check your details or try again in 15 minutes.
+expiry 895.0 Sun Dec 20 01:22:01 2026 (302, True, 200, True, False, False)
+expiry 902.0 Sun Dec 20 01:22:08 2026 (302, '/admin')
+width login off ['/admin/login', 390, 390, 390, 'complete']
+width login result off ['/admin', 390, 390, 390, 'complete']
+form ['/admin/product/26/edit', '12', [], [], 1349]
+form ['/admin/product/26/edit', '12', [], [], 1349]
+form ['/admin/product/26/edit', '12', [], [], 777]
+form ['/admin/product/26/edit', '12', [], [], 777]
+saved relation /product/26 200 True 12
+form ['/admin/product/26', '12', [], [], 1371]
+form ['/admin/product/26', '25', [], [], 1371]
+form ['/admin/product/26', None, [], [], None]
+saved relation /product/26 200 False 25
+new label persisted True
+width off cleanup ['/admin/uploads/cleanup', 390, 390, 390, 'complete']
+form ['/admin/uploads/cleanup', None, [], [], None]
+width off scan ['/admin/uploads/cleanup', 390, 390, 390, 'complete']
+browser dry False
+duplicate name 422 SQL/trace hits []
+refresh 200 same manifest True B 200 True references [False, True, False]
+headers final {('nosniff', 'DENY', 'no-referrer')} HTTP bodies 407 SQL/stack markers []
+final storage count 4 age seconds [(879, 879), (865, 865), (865, 865), (865, 865)]
+browser dry refresh True
+width dry refresh ['/admin/uploads/cleanup', 390, 390, 390, 'complete']
+logout 302 302 /admin/login
+stopped PID 11780 Sun Dec 20 01:23:27 2026 log drained False lines 50 matches correct/wrong/known/unknown/BCrypt [0, 0, 0, 0, 0]
+port closed False final manifest unchanged True responses 410 markers []
+JVM child 27904 of 11780 stopped Sun Dec 20 01:24:04 2026 port closed True log drained True lines 50 matches correct/wrong/known/unknown/BCrypt [0, 0, 0, 0, 0]

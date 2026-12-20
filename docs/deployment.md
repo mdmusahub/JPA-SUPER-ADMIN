@@ -4,7 +4,7 @@ Putting the console on a real server is mostly about three things: HTTPS, who ca
 
 ## HTTPS and the session cookie
 
-Serve the application over HTTPS, either with TLS in the application (`server.ssl.*`) or by terminating TLS in a reverse proxy. Behind a proxy, make the application trust the proxy's forwarded headers so it sees requests as HTTPS:
+Serve the application over HTTPS, either with TLS in the application (`server.ssl.*`) or by terminating TLS in a reverse proxy. Before enabling forwarded headers, restrict direct access to trusted proxies. Have the edge proxy remove client-supplied `Forwarded`, `X-Forwarded-*` and `X-Real-IP` headers and supply verified values. Configure the host and container to trust only those proxies. The following example enables forwarded header processing. The trust boundary must be configured separately.
 
 ```yaml
 server:
@@ -20,7 +20,9 @@ The console never changes the cookie settings (they are global and would change 
 
 ## Who can reach it
 
-Put the console behind a **VPN or an IP allow-list** whenever the application faces the internet. The console has one administrator and no login rate limiting yet (planned for 0.2), so network access is your main protection. A reverse proxy rule for `/admin` is enough.
+Put the console behind a **VPN or an IP allow-list** whenever the application faces the internet. Someone who knows the administrator's username can trigger a temporary lock for every address.
+
+The [console sign-in limits](security.md#login-rate-limiting) use the remote address supplied by the servlet container. The starter does not parse forwarding headers. Behind a proxy, verify that the host resolves distinct clients correctly and that forged headers cannot change the address. Otherwise everyone behind the proxy may share one limit. Counters are local to each instance and reset on restart. Use a shared gateway for a limit across replicas.
 
 If your application has its own Spring Security rules, leave them as they are: the console's chain is separate and is matched first, only for its own path.
 

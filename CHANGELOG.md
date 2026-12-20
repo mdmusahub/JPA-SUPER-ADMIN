@@ -5,6 +5,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-20
+
+This release adds a searchable relation picker for large sets of records, a manual cleanup tool for unused uploads and rate limiting for console sign-ins.
+
+### Added
+
+- **Relation picker.** Forms keep the dropdown for up to 200 target records. For larger sets, enter at least two characters of a label to see the first 20 matches. Search works without JavaScript and leaves the draft unsaved.
+- **Upload cleanup.** Open **Dashboard > Maintenance > Upload cleanup** to preview unused local files. The scan excludes unrecognized files and files created or modified in the last 24 hours. Deletion requires explicit confirmation within ten minutes, once per preview, in the same session and instance. The console rechecks file identity and mapped upload references before deletion.
+- Console sign-in now counts failed checks independently for each submitted username and each client address. Five failures for a name or 20 for an address within a rolling 10 minutes block new sign-ins for that key for 15 minutes. Refused retries do not extend the block. A successful sign-in clears both participating counters. Existing sessions and the host application's login are unaffected.
+
+### Changed
+
+- Failures 1 to 3 give no wait time. Failure 4 warns of a 15-minute lock. Failure 5 and every attempt during a lock show the lock message. The address limit also triggers the lock message. Known and unknown names follow the same rules. The redirect is unchanged.
+
+### Limits
+
+- The picker needs a visible, non-sensitive, searchable text label. Without one, forms preserve existing relations to large sets but cannot select a new target. List filters still stop at 200 records.
+- Cleanup supports only the built-in local provider. It checks mapped `@AdminUpload` fields, including hidden ones. Avoid deletion if other references exist. Back up the database and storage together, then pause writes across all instances and applications using the storage until deletion finishes. See [upload cleanup](docs/file-uploads.md#clean-up-unused-uploads).
+- The **five-failure username threshold is public**. The fourth failure warns that one more will lock sign-in. Anyone who knows the administrator's username can trigger a temporary lock. Restrict access to the console.
+- Counters are **per application instance** and **reset on restart**. Replicas do not share them. Each instance tracks up to 5,000 usernames and 5,000 addresses. When a table is full, attempts needing a new key are refused until space becomes available.
+- The starter **does not trust forwarded headers by default**. It uses the servlet's remote address. Proxy users must configure trusted client address handling in their proxy and host application. Otherwise clients behind a proxy can share one limit. See [deployment guidance](docs/deployment.md).
+
 ## [0.1.0] - 2026-11-23
 
 First public release of JPA Super Admin: an admin console for Spring Boot 4.1 applications that use Spring Data JPA. Add

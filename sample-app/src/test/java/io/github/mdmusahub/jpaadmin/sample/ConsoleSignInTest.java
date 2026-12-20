@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -22,6 +23,11 @@ import org.springframework.test.web.servlet.MockMvc;
 @SpringBootTest
 @AutoConfigureMockMvc
 class ConsoleSignInTest {
+
+    private static final String FAILURE = "Sign-in failed. Check your details.";
+
+    private static final String WARNING = "Sign-in failed. One more failed attempt will lock sign-in for 15 minutes.";
+    private static final String LOCKED = "Sign-in is temporarily locked. Try again in 15 minutes.";
 
     @Autowired
     private MockMvc mvc;
@@ -93,6 +99,12 @@ class ConsoleSignInTest {
         }
         assertThat(wrongUser.getHeaderNames()).isEqualTo(wrongPassword.getHeaderNames());
         assertThat(wrongUser.getHeaderNames()).isEqualTo(bothWrong.getHeaderNames());
+        assertSuccessfulRetry();
+    }
+
+    // The chain outlives each browser. Leave no failed admin attempts for the next test in this context.
+    private void assertSuccessfulRetry() throws Exception {
+        assertThat(attempt(browser(), USER, PASSWORD).getRedirectedUrl()).isEqualTo("/admin");
     }
 
     @Test
@@ -101,7 +113,7 @@ class ConsoleSignInTest {
         attempt(browser, "nobody", PASSWORD);
         String page = browser.get("/admin/login?error").getContentAsString();
 
-        assertThat(page).contains("The username or password is not correct. Check both and try again.")
+        assertThat(page).contains(FAILURE)
                 .contains("role=\"alert\"").doesNotContain("nobody").doesNotContain("Unknown user")
                 .doesNotContainIgnoringCase("bad credentials");
         MockBrowser other = browser();
@@ -110,6 +122,7 @@ class ConsoleSignInTest {
         assertThat(other.get("/admin/login?error").getContentAsString().replaceAll(normalised, "v"))
                 .as("the page after a wrong password is the page after a wrong username")
                 .isEqualTo(page.replaceAll(normalised, "v"));
+        assertSuccessfulRetry();
     }
 
     @Test
@@ -117,6 +130,7 @@ class ConsoleSignInTest {
         assertThat(attempt(browser(), USER.toUpperCase(), PASSWORD).getHeader("Location")).endsWith("/login?error");
         assertThat(attempt(browser(), USER, PASSWORD.toUpperCase()).getHeader("Location")).endsWith("/login?error");
         assertThat(attempt(browser(), "", "").getHeader("Location")).endsWith("/login?error");
+        assertSuccessfulRetry();
     }
 
     @ParameterizedTest
@@ -126,6 +140,77 @@ class ConsoleSignInTest {
 
         assertThat(response.getStatus()).isEqualTo(302);
         assertThat(response.getHeader("Location")).endsWith("/login?error");
+        assertSuccessfulRetry();
+    }
+
+    @Test
+    @DirtiesContext
+    void aLockAppliesAcrossSessionsAndTrimmedNamesWithTheSameRedirectAndHeaders() throws Exception {
+        MockBrowser existing = MockBrowser.signedIn(mvc);
+        for (int i = 0; i < 6; i++) {
+            assertThat(browser().post("/admin/login", "username", USER, "password", "invalid").getStatus())
+                    .isEqualTo(403);
+        }
+        // A valid fifth attempt proves the CSRF failures did not count. It also resets the first four.
+        for (int i = 0; i < 4; i++) {
+            failurePage(USER, "invalid", i == 3 ? WARNING : FAILURE);
+        }
+        assertSuccessfulRetry();
+        MockBrowser first = browser();
+        MockHttpServletResponse wrong = attempt(first, USER, "invalid");
+        for (int i = 0; i < 4; i++) {
+            assertThat(attempt(browser(), " " + USER + " ", "invalid").getRedirectedUrl())
+                    .isEqualTo("/admin/login?error");
+        }
+        MockBrowser fresh = browser();
+        MockHttpServletResponse locked = attempt(fresh, USER, PASSWORD);
+        MockBrowser stranger = browser();
+        MockHttpServletResponse unknown = attempt(stranger, "unrecognised-name", PASSWORD);
+        for (var response : new MockHttpServletResponse[] {wrong, unknown, locked}) {
+            assertThat(response.getStatus()).isEqualTo(302);
+            assertThat(response.getRedirectedUrl()).isEqualTo("/admin/login?error");
+            assertThat(response.getContentAsString()).isEmpty();
+            assertThat(response.getHeaderNames()).isEqualTo(wrong.getHeaderNames()).doesNotContain("Retry-After");
+            for (String header : response.getHeaderNames()) {
+                assertThat(response.getHeaders(header)).isEqualTo(wrong.getHeaders(header));
+            }
+            MockBrowser client = response == locked ? fresh : response == unknown ? stranger : first;
+            var page = client.get(response.getRedirectedUrl());
+            assertThat(page.getStatus()).isEqualTo(200);
+            assertThat(page.getContentAsString()).containsOnlyOnce(response == locked ? LOCKED : FAILURE);
+        }
+        assertThat(fresh.get("/admin").getStatus()).isEqualTo(302);
+        assertThat(existing.get("/admin").getStatus()).isEqualTo(200);
+    }
+
+    @Test
+    @DirtiesContext
+    void knownAndUnknownNamesShowTheSamePageAtEveryCountAndDuringLock() throws Exception {
+        assertSuccessfulRetry();
+        for (String expected : new String[] {FAILURE, FAILURE, FAILURE, WARNING, LOCKED, LOCKED}) {
+            assertThat(failurePage(USER, "invalid", expected))
+                    .isEqualTo(failurePage("unlisted-account", "invalid", expected));
+        }
+        assertThat(failurePage(USER, PASSWORD, LOCKED))
+                .isEqualTo(failurePage("unlisted-account", PASSWORD, LOCKED));
+    }
+
+    private String failurePage(String name, String password, String expected) throws Exception {
+        MockBrowser client = browser();
+        var response = attempt(client, name, password);
+        assertThat(response.getStatus()).isEqualTo(302);
+        assertThat(response.getRedirectedUrl()).isEqualTo("/admin/login?error");
+        assertThat(response.getHeaderNames()).doesNotContain("Retry-After");
+        assertThat(response.getContentAsString()).isEmpty();
+        var page = client.get(response.getRedirectedUrl());
+        assertThat(page.getStatus()).isEqualTo(200);
+        String html = page.getContentAsString();
+        assertThat(html).containsOnlyOnce(expected).containsOnlyOnce("role=\"alert\"").doesNotContain(name);
+        if (expected.equals(FAILURE)) {
+            assertThat(html).doesNotContain("minutes");
+        }
+        assertThat(client.get("/admin").getStatus()).isEqualTo(302);
+        return html.replaceAll("value=\"[^\"]*\"", "v");
     }
 
     // ---- good sign-in -----------------------------------------------------------------------------------------------
@@ -242,8 +327,8 @@ class ConsoleSignInTest {
         String notice = browser.get("/admin/login?logout=Hacked%20by%20me").getContentAsString();
         String plain = browser.get("/admin/login").getContentAsString();
 
-        assertThat(error).doesNotContain("alert(1)").contains("The username or password is not correct");
-        assertThat(both).contains("The username or password is not correct").doesNotContain("signed out");
+        assertThat(error).doesNotContain("alert(1)").contains(FAILURE);
+        assertThat(both).contains(FAILURE).doesNotContain("signed out");
         assertThat(notice).contains("You have been signed out.").doesNotContain("Hacked");
         assertThat(plain).doesNotContain("role=\"alert\"").doesNotContain("signed out");
     }

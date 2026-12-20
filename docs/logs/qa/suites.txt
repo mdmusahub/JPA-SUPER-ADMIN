@@ -1,0 +1,348 @@
+jpa-admin-autoconfigure AnnotationStartupTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure AutoConfigurationRegistrationTest {'tests': 4, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure ChartAutoConfigurationTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure ConsoleAuthenticationSuccessHandlerTest {'tests': 48, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure ConsoleChainGuardTest {'tests': 5, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure ConsoleInsideHostsTest {'tests': 12, 'errors': 0, 'skipped': 0, 'failures': 0}
+   theHostsUsersCannotSignInToTheConsoleAndTheConsolesAdminCannotSignInToTheHost
+   signOutStillNeedsAPostWithTheTokenAndANormalRequestChangesNothing
+   theConsoleSignsInBesideBootsDefaultChainAndTheHostKeepsItsOwnLoginPage
+   hostLoginInTheSameBrowserSurvivesAConsoleLockAndCannotResetItsAddressLimit
+   theConsoleKeepsItsSecurityContextCsrfTokenAndSavedRequestUnderItsOwnNames
+   signingOutOfAConsoleOnlySessionEndsIt
+   signingInToTheConsoleDoesNotOverwriteTheHostsLoginRotateItsCsrfTokenOrReplayItsSavedRequest
+   anyOtherStateInTheSessionKeepsItToo
+   aSessionSignedInToTheHostIsNotSignedInToTheConsole
+   aCapacityRefusalUsesTheSameFormFailureHandlerAndPageAtACustomPath
+   aSessionSignedInToTheConsoleIsNotSignedInToTheHost
+   signingOutOfTheConsoleKeepsTheHostsLoginAndTheSessionAlive
+jpa-admin-autoconfigure ConsoleLoginLimiterTest {'tests': 18, 'errors': 0, 'skipped': 0, 'failures': 0}
+   aFailureDropsOutExactlyAtTenMinutesAndYoungerFailuresStillCount
+   faultsAlwaysReleaseTheirReservationsAndDoNotCountAsFailures
+   windowIsRollingAndTheLockStartsWhenTheFifthCheckFinishes
+   fourFailuresAcrossAddressesAllowAValidFifthAndFiveRefuseEvenAFreshAddress
+   twentyFailuresAcrossNamesBlockOnlyThatAddressAndRefusalsDoNotChargeTheName
+   blankAndUnknownNamesEachHaveTheirOwnHistory
+   blankAndUnknownNamesEachHaveTheirOwnHistory
+   aFullTablePreservesExistingKeysAndReclaimsExpiredOnesBeforeRefusing
+   aFullTablePreservesExistingKeysAndReclaimsExpiredOnesBeforeRefusing
+   missingInvalidAndNonNumericAddressesShareOneFallback
+   theLastSlotIsReservedWhileTheProviderRunsAndUnrelatedChecksCanProceed
+   theLastSlotIsReservedWhileTheProviderRunsAndUnrelatedChecksCanProceed
+   aRefusedNameDoesNotChargeTheAddressOrExtendTheLock
+   successClearsBothHistoriesButPreservesOtherNamesAndAddresses
+   forwardingHeadersNeverOverrideTheAddressSuppliedByTheServlet
+   aFreshInstanceHasNoLocks
+   successKeepsPendingReservationsAndALateFailureCountsFromCompletion
+   numericAddressSpellingsShareCounters
+jpa-admin-autoconfigure ConsoleLogoutHandlerTest {'tests': 15, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure ConsoleThymeleafViewsTest {'tests': 34, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure ConsoleViewIsolationTest {'tests': 38, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure DiscoveryAutoConfigurationTest {'tests': 6, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure ExportAutoConfigurationTest {'tests': 17, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure HostIsolationTest {'tests': 16, 'errors': 0, 'skipped': 0, 'failures': 0}
+   aHostsOwnBasicAuthenticationCanNeitherTriggerNorClearAConsoleLock
+   theConsoleDoesNotRemoveBootsDefaultChainOrAddAChainThatCapturesTheHostsRoutes
+   theConsolesAdminDoesNotSignInToTheHostsChain
+   aHostWithoutSpringSecurityGetsNoSecurityHeadersAndNoSpringSecurityFilterOnItsOwnRoutes
+   theConsoleAddsNoSuchBeanToAHostThatRelliesOnBootsDefaultChain
+   aHostThatAskedForBootSecurityKeepsItsOwnGeneratedPasswordBehaviourWhenTheConsoleIsOn
+   aHostCatchAllChainAtAHighPrecedenceDoesNotCaptureTheConsoleAndStillDeniesTheHostsRoutes
+   bootsOwnSecurityAutoConfigurationLogsAGeneratedPasswordInAHostThatDidNotSetUpUsers
+   theConsoleAddsNoSuchBeanToAHostWithItsOwnChain
+   noGeneratedSecurityPasswordIsLoggedInAHostWithoutSpringSecurity
+   aHostWithoutSpringSecurityAnswersEveryHostRouteExactlyAsBeforeWithTheConsoleOn
+   aHostWithItsOwnSecurityChainKeepsExactlyItsBehaviourWithTheConsoleOn
+   theConsolesChainComesBeforeEveryChainOfTheHost
+   aHostWithoutSpringSecurityDoesNotGetItsRoutesBlockedByTheHttpFirewall
+   theConsoleAddsNoUserDetailsServiceAuthenticationManagerProviderOrPasswordEncoderBeanToAHostWithoutSpringSecurity
+   aHostThatRelliesOnSpringBootsDefaultChainKeepsItWithTheConsoleOn
+jpa-admin-autoconfigure JpaAdminAutoConfigurationTest {'tests': 21, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminExportPropertiesTest {'tests': 17, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminFailureAnalyzerTest {'tests': 4, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminPageSizePropertyTest {'tests': 35, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminPasswordGuardTest {'tests': 15, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminPathPrefixConfigurerTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminPropertiesBindingTest {'tests': 15, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminPropertiesTest {'tests': 98, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminSecurityModesTest {'tests': 9, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminTransportCheckTest {'tests': 31, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure JpaAdminUploadPropertiesTest {'tests': 38, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure NoDotfilesResourceResolverTest {'tests': 44, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure PasswordPolicyTest {'tests': 20, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure SpringSecurityCsrfTokensTest {'tests': 3, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-autoconfigure UploadStartupTest {'tests': 11, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core PerfProfileIsOffByDefaultTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core PinnedTestZoneTest {'tests': 2, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core TestOutputGoesToFilesTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core EngineFailureNamesEngineTest {'tests': 4, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core EngineGateTest {'tests': 8, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core EngineSkipLedgerTest {'tests': 3, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core H2EngineTest {'tests': 70, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core MySqlEngineTest {'tests': 70, 'errors': 0, 'skipped': 70, 'failures': 0}
+jpa-admin-core PostgreSqlEngineTest {'tests': 70, 'errors': 0, 'skipped': 70, 'failures': 0}
+jpa-admin-core AnnotationProblemsTest {'tests': 18, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core BadgeSpecTest {'tests': 32, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core CreationFieldsTest {'tests': 30, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core EntityScannerTest {'tests': 33, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ExportableOptionTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core NamesTest {'tests': 48, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadScannerTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core BadgeAndLookupServiceTest {'tests': 16, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConstraintMessagesTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core CountServiceTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core CsvWriterTest {'tests': 42, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core DeleteServiceTest {'tests': 34, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core DetailQueryServiceTest {'tests': 39, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ExportCeilingTest {'tests': 2, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ExportServiceTest {'tests': 56, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ExportValuesTest {'tests': 15, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core FormQueryServiceTest {'tests': 29, 'errors': 0, 'skipped': 0, 'failures': 0}
+   editSearchPreservesStaleVersionAndDraftButNeverAMaskedValueOrAnUnverifiedId
+   requiredMarkersFollowTheMetadata
+   theEditFormIsPrefilledFromTheRecordAsText
+   theFormsOfWhatTheConsoleMayNotDoAreRefused
+   exactly200ChoicesAreStillListed
+   hiddenTargetAndSensitiveLabelsAreUnavailableEvenForDirectSearch
+   theCreateFormHasOneInputPerEditableFieldAndNothingElse
+   theSecretIsAMaskedInputWithNoValueAndTheHelpSaysBlankKeepsIt
+   hiddenAndSensitiveTargetAttributesAreNeitherSelectedNorSearched
+   theRecordIsOneStatementThatSelectsNoSensitiveOrHiddenColumnAndNoEntity
+   searchProjectsOnlyLabelsAndIdsWithABoundLiteralPatternAndStableLimit
+   theCreateFormStartsFromTheEntitysOwnDefaults
+   pickerContractRejectsMismatchedOrOversizedDataAndNonPickerState
+   aReshownFormKeepsWhatWasTypedExceptTheSecretAndCarriesTheErrors
+   anIdThatIsNotARecordGivesNothing
+   anIdThatIsNotARecordGivesNothing
+   anIdThatIsNotARecordGivesNothing
+   anIdThatIsNotARecordGivesNothing
+   anIdThatIsNotARecordGivesNothing
+   anIdThatIsNotARecordGivesNothing
+   anIdThatIsNotARecordGivesNothing
+   anIdThatIsNotARecordGivesNothing
+   twoPickersPreserveEachOtherAndAnOptionalPickCanBeCleared
+   aRequiredRelationWithNothingToChooseIsANoticeToo
+   aDuplicateStartsWithOnlyTheValuesOfTheSeed
+   searchEnforcesSourceAccessAndEditRecordExistence
+   everySelectStartsWithABlankChoiceThatSaysWhetherAValueIsNeeded
+   aLargeRelationStartsWithNoMatchesAndShowsOnlyTheCurrentChoiceOnEdit
+   anEntityTheConsoleDoesNotOfferHasNoForm
+jpa-admin-core FormTextTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core HiddenColumnsTest {'tests': 42, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core IdConverterTest {'tests': 71, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListFiltersTest {'tests': 127, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryDefaultSizeTest {'tests': 20, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryFiltersTest {'tests': 10, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryHiddenTest {'tests': 9, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryServiceFilterSafetyTest {'tests': 9, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryServiceFilterTest {'tests': 49, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryServiceHiddenTest {'tests': 20, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryServiceSearchSafetyTest {'tests': 9, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryServiceTest {'tests': 103, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListQueryTest {'tests': 105, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core RecordWriteServiceTest {'tests': 37, 'errors': 0, 'skipped': 0, 'failures': 0}
+   aSecretTypedAgainWithTheSameTextIsStillStoredAsGiven
+   aRequiredFieldLeftEmptyNeverSaves
+   anEntityTheConsoleDoesNotOfferIsUnknownToBothWrites
+   aFormSavedWithNoChangeDoesNotTouchTheRecordNotEvenItsVersionOrItsPreciseTime
+   aRefusedSaveLogsNoValue
+   anUpdateOnAnEntityThatIsNotUpdatableIsRefusedAndTheDatabaseIsNeverAsked
+   anIdentifierThatIsNotGeneratedIsAnInputOfTheCreateFormOnly
+   anAssignedIdentifierThatIsNotANumberOrIsTakenIsRefused
+   aFormWithNoVersionForAVersionedEntityIsStaleToo
+   aBlankSecretKeepsTheStoredOneAndATypedSecretReplacesIt
+   aCreateOnAnEntityThatIsNotCreatableIsRefusedAndTheDatabaseIsNeverAsked
+   createStoresEveryKindOfFieldAndTheHostsOwnSetterRuns
+   aTextLongerThanItsColumnIsRefusedBeforeTheDatabaseIsAsked
+   anUpdateWritesTheChangedFieldsAndKeepsTheRest
+   aStaleFormIsRefusedWithAPlainMessageAndNothingIsSaved
+   anOptionalFieldLeftEmptyIsNull
+   aLargeRelationRejectsUnknownIdsAndAcceptsAnExistingId
+   aRequiredFieldEmptiedOnUpdateIsRefused
+   anUnavailableServiceKnowsNoEntity
+   aDatabaseConstraintBecomesOneSentenceForTheFormWithNoSqlInIt
+   aNameThatWasNotSentIsEmptyOnCreate
+   anUpdateOnAReadOnlyEntityIsRefused
+   aCreateOnAReadOnlyEntityIsRefusedAndTheDatabaseIsNeverAsked
+   anOptionalRelationCanBeCleared
+   anUpdateWithABadValueSavesNothingAtAll
+   textInANumberFieldAnImpossibleDateAnUnknownEnumAndAnUnknownRelationNeverSaveAndNeverThrow
+   aChangeThatRacedThisOneIsTheSameStaleAnswer
+   anUpdateNeverChangesTheIdentifierTheVersionOrAHiddenFieldWhateverIsPosted
+   theServiceAsksTheRequestOnlyForTheNamesOfEditableFields
+   aBeanValidationFailureIsMappedToItsFieldAndAHiddenPropertyToTheForm
+   anIdThatIsNotARecordIsTheSameRefusal
+   anIdThatIsNotARecordIsTheSameRefusal
+   anIdThatIsNotARecordIsTheSameRefusal
+   anIdThatIsNotARecordIsTheSameRefusal
+   anIdThatIsNotARecordIsTheSameRefusal
+   anIdThatIsNotARecordIsTheSameRefusal
+   anIdThatIsNotARecordIsTheSameRefusal
+jpa-admin-core StatsServiceTest {'tests': 63, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadFieldsInFormsTest {'tests': 4, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadFormTest {'tests': 43, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ValueConverterTest {'tests': 35, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ContentScanTest {'tests': 43, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core FileSignaturesTest {'tests': 10, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core LocalStorageProviderTest {'tests': 94, 'errors': 0, 'skipped': 1, 'failures': 0}
+jpa-admin-core OrphanUploadReportTest {'tests': 17, 'errors': 0, 'skipped': 1, 'failures': 0}
+jpa-admin-core StoragePathsTest {'tests': 76, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadCleanupServiceTest {'tests': 9, 'errors': 0, 'skipped': 0, 'failures': 0}
+   referenceCheckDoesNotDependOnConsoleVisibility
+   filesBecomeEligibleAtExactlyTwentyFourHours
+   onlyReviewedOldFilesCanBeDeletedAndNewReferencesWin
+   replacedParentCannotRedirectDeletionOutsideTheRoot
+   unreadableReferenceScanOffersNoConfirmation
+   consentIsSessionBoundSingleUseAndExpiresAtTenMinutes
+   aSaveReservationLastsThroughTransactionCompletion
+   failedReferenceRecheckStopsWithoutExposingDetails
+   aChangedFileAMissingFileAndAnInFlightSaveAreSkipped
+jpa-admin-core UploadLimitsTest {'tests': 17, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadNamesTest {'tests': 17, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadServiceTest {'tests': 67, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadStartupCheckTest {'tests': 22, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadTicketServiceTest {'tests': 47, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core BasePathTest {'tests': 65, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ChartPlotTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleEntityPagesTest {'tests': 31, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleFilterPageTest {'tests': 52, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleFlashTest {'tests': 8, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleFormPagesTest {'tests': 21, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleHiddenColumnsTest {'tests': 15, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleListPageTest {'tests': 78, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsolePagesTest {'tests': 51, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleRecordLinksTest {'tests': 21, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleRecordPagesTest {'tests': 64, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ConsoleRedirectTest {'tests': 19, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core DashboardChartsTest {'tests': 20, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core DetailImagesTest {'tests': 4, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ExportControllerTest {'tests': 45, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core FileServingTest {'tests': 73, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListViewFactoryHiddenTest {'tests': 42, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListViewFactoryStateTest {'tests': 26, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListViewFactoryTest {'tests': 55, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core StatsControllerTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadControllerTest {'tests': 29, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core UploadFormPagesTest {'tests': 12, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core BasePathHrefRuleTest {'tests': 18, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ChartRecordsTest {'tests': 12, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ListViewStateTest {'tests': 17, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ViewContractDocumentationTest {'tests': 5, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ViewHrefRuleTest {'tests': 1647, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ViewImmutabilityTest {'tests': 24, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ViewInvariantsTest {'tests': 46, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ViewMaskingTest {'tests': 8, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ViewNullRejectionTest {'tests': 58, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-core ViewRecordsConstructionTest {'tests': 5, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview HtmlRulesTest {'tests': 41, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview JpaAdminUiPreviewApplicationTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview NameCheckTest {'tests': 42, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewAssetsTest {'tests': 18, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewChartPagesTest {'tests': 23, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewColumnPanelTest {'tests': 15, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewExportPagesTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewFilterPagesTest {'tests': 22, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewFormPagesTest {'tests': 43, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewListPagesTest {'tests': 41, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewPagesTest {'tests': 2408, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewPolishPagesTest {'tests': 88, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewProdGuardTest {'tests': 3, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewRecordPagesTest {'tests': 69, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewUploadPagesTest {'tests': 32, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview PreviewViewsPanelTest {'tests': 17, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview TemplateRulesTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+jpa-admin-ui-preview ViewsScriptTest {'tests': 19, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app AccessibilityBrowserTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app BrowserPolicyTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app BuildSettingsGuardTest {'tests': 5, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app CentralBundleScriptTest {'tests': 36, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ChartFailureTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ChartPagesLogTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ChartPagesOpenInViewDisabledTest {'tests': 29, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ChartPagesOpenInViewEnabledTest {'tests': 29, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ChartWithoutCreationFieldsTest {'tests': 2, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleAssetsWithoutHostStaticTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleAtCustomPathTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleAtDefaultPathTest {'tests': 33, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleAtNestedPathTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleBehaviourBrowserTest {'tests': 13, 'errors': 0, 'skipped': 0, 'failures': 0}
+   theSlashKeyFocusesTheSearchBoxButNeverWhileTypingInAField
+   theColumnPanelHidesColumnsShowAllBringsThemBackAndClearSearchKeepsTheChoice
+   keyboardSearchReturnsFocusToThePickerOnAPhone
+   aGoodPictureIsUploadedShownAndCountsAsAChangeOfTheForm
+   theFormWarnsAboutLeavingOnlyAfterAChangeAndCancelGoesStraightBackWhenNothingChanged
+   theSkipLinksAreTheFirstTwoStopsAndTheSearchOneMovesFocusToTheSearchBox
+   theDrawerKeepsTheTabKeyInsideItAndGivesFocusBackWhenItCloses
+   everyStopOfTheTabOrderIsVisibleHasAFocusRingAndTheOrderIsSkipLinksThenSidebarThenPage
+   theSlashKeyGoesToTheSidebarSearchOnADesktopPageWithNoSearchBoxAndDoesNothingOnAPhone
+   theRangeLinksReloadTheDashboardWithTheOtherRangeAndMarkTheCurrentOne
+   theExportButtonLinksToTheFileOfTheCurrentListAndTheFileHasNoHiddenColumn
+   aSavedViewIsAppliedRenamedAndDeletedOnlyAfterTheQuestionIsAnswered
+   theUploaderRefusesAFileOfTheWrongTypeAndAnOversizedOneInThePageWithAPlainSentence
+sample-app ConsoleDisabledTest {'tests': 4, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleDiscoversEntitiesTest {'tests': 19, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleHidesEntitiesTest {'tests': 5, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleOwnThymeleafTest {'tests': 2, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleRealHttpTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+   signOutOfAConsoleOnlySessionEndsItOverRealHttp
+   aRefusedPostShowsTheConsolesForbiddenPageWithNoDetail
+   theHostsOwnRoutesAreNotPutBehindSignInAndGetNoGeneratedPassword
+   signOutOverRealHttpKeepsTheHostsSessionStateAndTheSameSessionId
+   everyHostRouteAnswersTheSameWithTheConsoleOffAndOnOverRealHttp
+   signOutOverRealHttpEndsTheSession
+   signInChangesTheSessionIdAndTheCookieHasOnlyWhatABootHostWouldGiveIt
+sample-app ConsoleRenderedPagesTest {'tests': 3, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleSecurityTest {'tests': 21, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleSignInTest {'tests': 37, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ConsoleStartupTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ContrastBrowserTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app CspBrowserTest {'tests': 3, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app DotfilesAreNeverServedTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ExportPagesLogTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ExportPagesOpenInViewDisabledTest {'tests': 24, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ExportPagesOpenInViewEnabledTest {'tests': 24, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ExportSwitchedOffTest {'tests': 3, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app FilterPagesOpenInViewDisabledTest {'tests': 30, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app FilterPagesOpenInViewEnabledTest {'tests': 30, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app FormPagesLogTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app FormPagesOpenInViewDisabledTest {'tests': 32, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app FormPagesOpenInViewEnabledTest {'tests': 32, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app H2SampleEngineTest {'tests': 6, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app HiddenColumnsPagesOpenInViewDisabledTest {'tests': 23, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app HiddenColumnsPagesOpenInViewEnabledTest {'tests': 23, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app HostRoutesUntouchedTest {'tests': 4, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ListLayoutBrowserTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ListPagesLogTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ListPagesOpenInViewDisabledTest {'tests': 53, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ListPagesOpenInViewEnabledTest {'tests': 53, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app MySqlSampleEngineTest {'tests': 6, 'errors': 0, 'skipped': 6, 'failures': 0}
+sample-app OpenInViewDisabledTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app OpenInViewEnabledTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app OrphanUploadReportPagesTest {'tests': 2, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app PageLayoutBrowserTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app PageSizeFiftyPagesTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app PageSizeStartupTest {'tests': 5, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app PageSizeTenPagesTest {'tests': 4, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app PolishPagesTest {'tests': 15, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app PostgreSqlSampleEngineTest {'tests': 6, 'errors': 0, 'skipped': 6, 'failures': 0}
+sample-app RecordPagesLogTest {'tests': 2, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app RecordPagesOpenInViewDisabledTest {'tests': 43, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app RecordPagesOpenInViewEnabledTest {'tests': 43, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ReleaseSettingsGuardTest {'tests': 15, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app ReleaseWorkflowGuardTest {'tests': 13, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app SampleApplicationTest {'tests': 1, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app SampleDataTest {'tests': 7, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app SampleEngineGateTest {'tests': 6, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app SavedViewsBrowserTest {'tests': 11, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app SortProofOpenInViewDisabledTest {'tests': 119, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app SortProofOpenInViewEnabledTest {'tests': 119, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app StaleFormPagesOpenInViewDisabledTest {'tests': 8, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app StaleFormPagesOpenInViewEnabledTest {'tests': 8, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app UploadCleanupPagesTest {'tests': 3, 'errors': 0, 'skipped': 0, 'failures': 0}
+   aHostAccountWithoutTheConsoleAuthorityCannotAccessMaintenance
+   authenticatedNoScriptPreviewAndExplicitConfirmationOnACustomPath
+   anonymousVisitorsCannotScanOrDeleteEvenWithCsrf
+sample-app UploadFormOverHttpOpenInViewDisabledTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app UploadFormOverHttpOpenInViewEnabledTest {'tests': 14, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app UploadOverHttpOpenInViewDisabledTest {'tests': 20, 'errors': 0, 'skipped': 0, 'failures': 0}
+sample-app UploadOverHttpOpenInViewEnabledTest {'tests': 20, 'errors': 0, 'skipped': 0, 'failures': 0}
